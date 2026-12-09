@@ -1,0 +1,6 @@
+#!/bin/bash
+# Fruity Mods installer for macOS: runs get.sh from the latest release on GitHub, passing on any arguments.
+#   curl -fsSL https://fruitymods.com/install | bash
+#   curl -fsSL https://fruitymods.com/install | bash -s -- --with sync,ara,radial,splice
+set -euo pipefail
+curl -fsSL https://github.com/qhashofficial/fruity-mods/releases/latest/download/get.sh | bash -s -- "$@"
