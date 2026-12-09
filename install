@@ -2,5 +2,10 @@
 # Fruity Mods installer for macOS: runs get.sh from the latest release on GitHub, passing on any arguments.
 #   curl -fsSL https://fruitymods.com/install | bash
 #   curl -fsSL https://fruitymods.com/install | bash -s -- --with sync,ara,radial,splice
+# The download is plain HTTPS; while the repository is private it goes through a logged-in GitHub CLI instead.
 set -euo pipefail
-curl -fsSL https://github.com/qhashofficial/fruity-mods/releases/latest/download/get.sh | bash -s -- "$@"
+REPO=qhashofficial/fruity-mods
+script=$(curl -fsSL "https://github.com/$REPO/releases/latest/download/get.sh" 2> /dev/null ||
+  gh release download --repo "$REPO" --pattern get.sh --output - 2> /dev/null) ||
+  { echo "install: can't download Fruity Mods from github.com/$REPO" >&2; exit 1; }
+bash -s -- "$@" <<< "$script"
