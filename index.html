@@ -3,83 +3,480 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fruity Mods: mods for FL Studio on macOS</title>
-<meta name="description" content="Mods for FL Studio 2026 on macOS: Sync Workflow, ARA2 Support, Radial Tools and Splice Browser. Install with one command.">
+<title>Fruity Mods: a mod platform for FL Studio</title>
+<meta name="description" content="Fruity Mods is a mod platform for FL Studio 2026 on macOS: a manager app, a platform library that runs inside FL, and a public C SDK for writing your own mods.">
+<meta property="og:title" content="Fruity Mods: a mod platform for FL Studio">
+<meta property="og:description" content="A manager app, a platform library that runs inside FL Studio 2026 on macOS, and a public C SDK for writing your own mods.">
+<meta property="og:image" content="https://fruitymods.com/icon.png">
+<meta property="og:url" content="https://fruitymods.com/">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="icon.png">
-<style>
-  :root { --bg: #15171c; --panel: #1f232b; --line: #2c313b; --text: #eef0f4; --dim: #9aa1ad; --red: #f0455a; --green: #2fb862; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 72px 24px 48px; }
-  header { display: flex; align-items: center; gap: 24px; }
-  header img { width: 112px; height: 112px; }
-  h1 { margin: 0; font-size: 44px; letter-spacing: -0.02em; line-height: 1.1; }
-  .lead { margin: 6px 0 0; color: var(--dim); font-size: 18px; }
-  .install { margin: 48px 0 8px; display: flex; align-items: stretch; background: var(--panel);
-    border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-  .install code { flex: 1; padding: 18px 20px; font: 15px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
-    white-space: nowrap; overflow-x: auto; }
-  .install code::before { content: "$ "; color: var(--dim); }
-  .install button { border: 0; border-left: 1px solid var(--line); background: transparent; color: var(--text);
-    padding: 0 20px; font: inherit; font-weight: 600; cursor: pointer; }
-  .install button:hover { background: var(--line); }
-  .install button.done { color: var(--green); }
-  .note { margin: 0; color: var(--dim); font-size: 14px; }
-  h2 { margin: 56px 0 16px; font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); }
-  ul.mods { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  ul.mods li { padding: 16px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
-  ul.mods b { display: block; margin-bottom: 2px; }
-  ul.mods span { color: var(--dim); }
-  ul.mods li:nth-child(odd) b { color: var(--red); }
-  ul.mods li:nth-child(even) b { color: var(--green); }
-  .links { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 20px; }
-  a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
-  a:hover { text-decoration-color: var(--red); }
-  footer { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--dim); font-size: 13px; }
-  @media (max-width: 560px) { header { flex-direction: column; align-items: flex-start; } h1 { font-size: 36px; } }
-</style>
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add("js")</script>
+<script src="site.js" defer></script>
 </head>
 <body>
-<main>
-  <header>
-    <img src="icon.png" alt="Fruity Mods icon: a jigsaw piece cut from a watermelon">
-    <div>
-      <h1>Fruity Mods</h1>
-      <p class="lead">Mods for FL Studio 2026 on macOS.</p>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="#start"><img src="icon.png" alt="" width="40" height="40"><span>Fruity Mods</span></a>
+  <nav class="chain" aria-label="Sections">
+    <ol>
+      <li><a href="#start">Start</a></li>
+      <li><a href="#platform">Platform</a></li>
+      <li><a href="#anchors">Anchors</a></li>
+      <li><a href="#sdk">SDK</a></li>
+      <li><a href="#extend">Extend</a></li>
+      <li><a href="#app">App</a></li>
+      <li><a href="#mods">Mods</a></li>
+      <li><a href="#install">Install</a></li>
+    </ol>
+  </nav>
+  <a class="gh" href="https://github.com/qhashofficial/fruity-mods">GitHub</a>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="view" id="start" aria-labelledby="h-start">
+  <div class="intro">
+    <p class="eyebrow">FL Studio 2026 · macOS · Apple Silicon</p>
+    <h1 id="h-start" tabindex="-1">A mod platform for FL&nbsp;Studio.</h1>
+    <p class="lead">Fruity Mods runs a second FL Studio beside your usual one, with mods loaded inside it. FL Studio on disk stays untouched, and a project you save with mods opens in plain FL as an ordinary project.</p>
+    <div class="cmd"><code>curl -fsSL https://fruitymods.com/install | bash</code><button type="button" class="copy" aria-live="polite">Copy</button></div>
+    <p class="fine">Paste it into Terminal. It installs the app and the platform, and you add mods from the app's Library. <a href="#install">Requirements and what the installer does</a></p>
+    <p class="jump"><a href="#platform">How the platform works</a><a href="#sdk">Write a mod</a></p>
+  </div>
+  <div class="card boot" data-tabs>
+    <div class="card-head">
+      <p class="card-title">Press Launch: five steps</p>
+      <button type="button" class="play">Play</button>
     </div>
-  </header>
-
-  <div class="install">
-    <code id="cmd">curl -fsSL https://fruitymods.com/install | bash</code>
-    <button type="button" id="copy">Copy</button>
+    <div class="diagram" aria-hidden="true">
+      <div class="d-app">Fruity Mods.app<small>the manager</small></div>
+      <div class="d-arrow"></div>
+      <div class="d-fl">
+        <span class="d-label">FL Studio with mods · a second process</span>
+        <div class="d-row">
+          <div class="d-platform">platform</div>
+          <div class="d-mod">mod</div>
+          <div class="d-mod">mod</div>
+          <div class="d-mod">your mod</div>
+        </div>
+        <div class="d-engine">FL's engine<small>SHA-256 and signatures checked</small></div>
+        <div class="d-menu">Mods menu · settings · MODS badge</div>
+      </div>
+      <div class="d-plain">Plain FL Studio<small>starts from its own icon, files untouched</small></div>
+    </div>
+    <div role="tablist" aria-label="Steps" class="steps">
+      <button type="button" role="tab" id="t-boot-1" aria-controls="boot-1"><i>1</i>Launch</button>
+      <button type="button" role="tab" id="t-boot-2" aria-controls="boot-2"><i>2</i>Gate</button>
+      <button type="button" role="tab" id="t-boot-3" aria-controls="boot-3"><i>3</i>Register</button>
+      <button type="button" role="tab" id="t-boot-4" aria-controls="boot-4"><i>4</i>Verify</button>
+      <button type="button" role="tab" id="t-boot-5" aria-controls="boot-5"><i>5</i>Run</button>
+    </div>
+    <div class="panels" aria-live="polite">
+      <p role="tabpanel" id="boot-1" aria-labelledby="t-boot-1">The app starts a second FL Studio on your own FL profile, with the platform library in the process before FL's engine runs. FL's own icon still starts plain FL.</p>
+      <p role="tabpanel" id="boot-2" aria-labelledby="t-boot-2">The loader reads each mod's <code>mod.json</code>, sorts the mods by their dependencies and passes each one through the gate. A mod the gate refuses gets a reason you can read in FL and in the app. It never stops FL or another mod.</p>
+      <p role="tabpanel" id="boot-3" aria-labelledby="t-boot-3">A mod exports one function, <code>fm_mod_main</code>. The loader calls it once on FL's main thread, and the mod registers its commands, menu items, event callbacks and hooks.</p>
+      <p role="tabpanel" id="boot-4" aria-labelledby="t-boot-4">FL's engine loads. The platform compares the engine's SHA-256 with the anchor file's, and each signature with the bytes in memory. An anchor that differs is unavailable; the platform guesses nothing.</p>
+      <p role="tabpanel" id="boot-5" aria-labelledby="t-boot-5">FL has a Mods menu, a settings window and a MODS badge on its Dock icon. Mods work through FL's own functions on FL's main thread, and one user action is one undo step.</p>
+    </div>
   </div>
-  <p class="note">Paste it into Terminal. It installs the Fruity Mods app, which launches FL Studio with mods beside your usual FL;
-    add mods from the app's Library. Needs FL Studio 2026 (26.2.0.5708), a Mac with Apple Silicon and macOS 13 or later.</p>
+</section>
 
-  <h2>Mods</h2>
-  <ul class="mods">
-    <li><b>Sync Workflow</b><span>Playlist track N plays through mixer track N, with channel groups, knobs and meters on track headers, the chain panel, instruments on tracks and sync patterns.</span></li>
-    <li><b>ARA2 Support</b><span>Melodyne and other ARA2 plug-ins, as VST3 or Audio Unit, edit the audio clips on Playlist tracks.</span></li>
-    <li><b>Radial Tools</b><span>Control and the middle mouse button open a ring of tools in the Playlist and the Piano roll.</span></li>
-    <li><b>Splice Browser</b><span>Splice's own plug-in in a tab of FL's Browser, with previews through FL's mixer.</span></li>
-  </ul>
-
-  <div class="links">
-    <a href="https://github.com/qhashofficial/fruity-mods">Source on GitHub</a>
-    <a href="https://github.com/qhashofficial/fruity-mods/releases/latest">Latest release</a>
-    <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/writing-a-mod.md">Write a mod</a>
+<section class="view" id="platform" aria-labelledby="h-platform">
+  <div class="intro">
+    <p class="eyebrow">The platform</p>
+    <h2 id="h-platform" tabindex="-1">A library that runs inside FL.</h2>
+    <p class="lead">The platform holds no feature of its own. With no mod loaded it adds the Mods menu, its settings window, a badge that marks the modded FL and a run-state file. A hook sits in FL only when a loaded mod asked for the service behind it.</p>
+    <p>Mods draw through FL's own paint routines, in your FL theme's colors.</p>
+    <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/architecture.md">Architecture on GitHub</a></p>
   </div>
+  <div class="side">
+  <div class="card stack" data-tabs>
+    <p class="card-title">Layers of the platform</p>
+    <div class="stack-grid">
+      <div role="tablist" aria-label="Layers" aria-orientation="vertical">
+        <button type="button" role="tab" id="t-l-core" aria-controls="l-core">core/</button>
+        <button type="button" role="tab" id="t-l-hook" aria-controls="l-hook">hook/</button>
+        <button type="button" role="tab" id="t-l-fl" aria-controls="l-fl">fl/</button>
+        <button type="button" role="tab" id="t-l-ui" aria-controls="l-ui">ui/</button>
+        <button type="button" role="tab" id="t-l-os" aria-controls="l-os">os/</button>
+        <button type="button" role="tab" id="t-l-dev" aria-controls="l-dev">dev/</button>
+      </div>
+      <div class="panels">
+        <div role="tabpanel" id="l-core" aria-labelledby="t-l-core">
+          <p>The loader and the gate, manifests, settings, commands, events, the SDK table, the log and the run state.</p>
+          <p class="state"><span class="chip built">built</span> in Objective-C <span class="chip planned">planned</span> portable C</p>
+        </div>
+        <div role="tabpanel" id="l-hook" aria-labelledby="t-l-hook">
+          <p>The anchor table, method hooks and inline hooks. A method hook swaps the code pointer in a class's method table. An inline hook patches an anchored function. A method or an anchor takes one hook: the platform refuses a second and logs it.</p>
+          <p class="state"><span class="chip built">built</span> on arm64 <span class="chip planned">planned</span> CPU code behind <code>arch.h</code></p>
+        </div>
+        <div role="tabpanel" id="l-fl" aria-labelledby="t-l-fl">
+          <p>FL's own functions behind named anchors. Code names an anchor and holds no offset; a test fails the build when an FL offset appears in code.</p>
+          <p class="state"><span class="chip built">built</span> for FL 26.2.0.5708 <span class="chip planned">planned</span> FL's compiler behind <code>abi.h</code>, FL's controls behind <code>native_view.h</code></p>
+        </div>
+        <div role="tabpanel" id="l-ui" aria-labelledby="t-l-ui">
+          <p>The menu model, shortcuts and the settings pages. You see the same settings in FL and in the app, and a change applies at once in both.</p>
+          <p class="state"><span class="chip built">built</span></p>
+        </div>
+        <div role="tabpanel" id="l-os" aria-labelledby="t-l-os">
+          <p>Files, libraries, memory, threads and the shell, behind one header, <code>os.h</code>. A port to another operating system fills in this layer.</p>
+          <p class="state"><span class="chip planned">planned</span> today the macOS code is still mixed into the layers above</p>
+        </div>
+        <div role="tabpanel" id="l-dev" aria-labelledby="t-l-dev">
+          <p>The dev command channel. It exists only when you start FL with <code>FLMODS_DEV=1</code>.</p>
+          <p class="state"><span class="chip built">built</span></p>
+        </div>
+      </div>
+    </div>
+    <p class="fine"><code>tests/boundaries.sh</code> fails the build when a layer includes what it may not, when a mod includes another mod, or when a source file passes 800 lines.</p>
+  </div>
+  <div class="card">
+    <p class="card-title">Rules that are not up for discussion</p>
+    <ul class="rules">
+      <li>FL Studio on disk is never modified.</li>
+      <li>Nothing reads, maps, hooks or changes FL's licensing, registration or activation.</li>
+      <li>A project saved with mods opens in plain FL as an ordinary project.</li>
+      <li>Work goes through FL's own functions on FL's main thread. One user action is one undo step.</li>
+      <li>The audio thread gets no lock, no allocation and no added latency.</li>
+    </ul>
+  </div>
+  </div>
+</section>
 
-  <footer>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line.
-    FL Studio is a trademark of Image-Line Software.</footer>
+<section class="view" id="anchors" aria-labelledby="h-anchors">
+  <div class="intro">
+    <p class="eyebrow">Hooks and anchors</p>
+    <h2 id="h-anchors" tabindex="-1">Each FL build gets its own map.</h2>
+    <p class="lead">FL Studio's engine is compiled Pascal. The platform reaches it two ways, and both belong to one exact FL build.</p>
+    <dl class="pairs">
+      <div><dt>Published methods</dt><dd><code>tools/rtti_map.py</code> makes an RTTI map of the build from FL's engine. A hook swaps the code pointer in the class's method table.</dd></div>
+      <div><dt>Anchors</dt><dd>Unpublished functions, globals and field offsets, by name, in one JSON file per build. A function anchor carries the first bytes of its function, and the file carries the engine's SHA-256.</dd></div>
+    </dl>
+    <p>Supporting a new FL build means producing that data and proving it. No platform code changes unless FL itself changed how something works.</p>
+    <p class="fine">Supported today: FL Studio 2026, build 26.2.0.5708.</p>
+    <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/anchors.md">Anchors and FL builds</a></p>
+  </div>
+  <div class="card anchor" data-tabs>
+    <p class="card-title">Try the check on one anchor</p>
+    <dl class="fields">
+      <div><dt>name</dt><dd>undo_step_back</dd></div>
+      <div><dt>kind</dt><dd>function</dd></div>
+      <div><dt>offset</dt><dd>0x536d00</dd></div>
+      <div><dt>signature</dt><dd>fd 7b bf a9 fd 03 00 91 f3 4f bf a9 f3 03 00 aa</dd></div>
+    </dl>
+    <div role="tablist" aria-label="Engine in memory">
+      <button type="button" role="tab" id="t-eng-ok" aria-controls="eng-ok">FL 26.2.0.5708</button>
+      <button type="button" role="tab" id="t-eng-no" aria-controls="eng-no">A newer build, file carried over</button>
+    </div>
+    <div class="panels">
+      <div role="tabpanel" id="eng-ok" aria-labelledby="t-eng-ok">
+        <dl class="fields"><div><dt>in memory</dt><dd>fd 7b bf a9 fd 03 00 91 f3 4f bf a9 f3 03 00 aa</dd></div></dl>
+        <p class="verdict ok"><b>Bytes match.</b> The anchor is available, and the service that uses it starts.</p>
+      </div>
+      <div role="tabpanel" id="eng-no" aria-labelledby="t-eng-no">
+        <dl class="fields"><div><dt>in memory</dt><dd><mark>ff 43 01 d1</mark> fd <mark>7b 03 a9</mark> <mark>fd c3</mark> 00 91 f3 <mark>53 02 a9</mark></dd></div></dl>
+        <p class="verdict no"><b>Bytes differ.</b> The platform refuses the anchor and guesses nothing. The service that needs it reports itself unavailable, the mods that need the service tell you, and FL keeps running.</p>
+      </div>
+    </div>
+    <p class="fine">The anchor is the example from the anchors guide. The newer build's bytes are made up for this demo. The platform ignores a whole anchor file when the engine's SHA-256 differs from the file's.</p>
+  </div>
+</section>
+
+<section class="view" id="sdk" aria-labelledby="h-sdk">
+  <div class="intro">
+    <p class="eyebrow">The SDK · MIT</p>
+    <h2 id="h-sdk" tabindex="-1">One header, one function.</h2>
+    <p class="lead">A mod is a folder with <code>mod.json</code> and one library. The library includes <code>fruitymods.h</code>, exports <code>fm_mod_main</code> and links against nothing of Fruity Mods: the platform hands it a table of functions, <code>FMHost</code>.</p>
+    <p>Copy the template and build it with clang from the Command Line Tools. Your mod talks to the table alone, so a test can play the host and you need no FL to run it.</p>
+    <p>You publish a mod from your own repository and need nobody's permission. A catalog that the app lists is planned.</p>
+    <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/writing-a-mod.md">Writing a mod</a><a href="https://github.com/qhashofficial/fruity-mods/blob/main/sdk/README.md">SDK readme</a><a href="https://github.com/qhashofficial/fruity-mods/blob/main/sdk/include/fruitymods.h">fruitymods.h</a></p>
+  </div>
+  <div class="card" data-tabs>
+    <div role="tablist" aria-label="SDK">
+      <button type="button" role="tab" id="t-s-code" aria-controls="s-code">template.c</button>
+      <button type="button" role="tab" id="t-s-json" aria-controls="s-json">mod.json</button>
+      <button type="button" role="tab" id="t-s-caps" aria-controls="s-caps">Capabilities</button>
+      <button type="button" role="tab" id="t-s-gate" aria-controls="s-gate">The gate</button>
+      <button type="button" role="tab" id="t-s-abi" aria-controls="s-abi">ABI</button>
+    </div>
+    <div class="panels">
+      <div role="tabpanel" id="s-code" aria-labelledby="t-s-code">
+<pre tabindex="0"><code><i>// A command with a menu item that shows a setting in a bubble,
+// and a log line per opened project.</i>
+#include "fruitymods.h"
+
+static const FMHost *host;
+
+static void hello(void *ctx, int track) {
+    char greeting[256];
+    size_t n = host-&gt;setting_string(host, "template.greeting",
+                                    greeting, sizeof greeting);
+    host-&gt;bubble(host, n &gt; 0 &amp;&amp; n &lt; sizeof greeting ? greeting : "Hello");
+}
+
+static void project_opened(void *ctx, FMEvent event, const char *path) {
+    host-&gt;log(host, FM_LOG_INFO, path ? path : "a new project");
+}
+
+int <b>fm_mod_main</b>(const FMHost *h) {
+    host = h;
+    host-&gt;command(host, "hello", "Show the greeting", hello, 0);
+    host-&gt;menu_item(host, "Say hello", "hello", 0, 0);
+    host-&gt;on(host, FM_EVENT_PROJECT_OPENED, project_opened, 0);
+    return 0;
+}</code></pre>
+      </div>
+      <div role="tabpanel" id="s-json" aria-labelledby="t-s-json">
+<pre tabindex="0"><code>{
+  "manifest": 1,
+  "id": "template",
+  "name": "Template",
+  "version": "0.1.0",
+  "description": "A starting point: one command, one setting, one menu item, one event.",
+  "api": "0.2",
+  "platform": "0.1.0",
+  "settings": [
+    {"key": "template.greeting", "label": "Greeting", "type": "text",
+     "default": "Hello from a Fruity Mods mod",
+     "help": "What Mods &gt; Template &gt; Say hello shows."}
+  ]
+}</code></pre>
+        <p class="fine">You declare settings here, and the platform builds the settings page and holds the values.</p>
+      </div>
+      <div role="tabpanel" id="s-caps" aria-labelledby="t-s-caps">
+        <p>Name a capability in <code>mod.json</code> and the platform starts that service before your entry point.</p>
+        <dl class="fields wide">
+          <div><dt>undo</dt><dd>What you change between <code>undo_begin</code> and <code>undo_end</code> is one entry in FL's history.</dd></div>
+          <div><dt>track_menu</dt><dd>Items in the Playlist's track menu, with the track you opened it on.</dd></div>
+          <div><dt>mixer_events</dt><dd>FL changed mixer tracks or their controls.</dd></div>
+          <div><dt>clip_events</dt><dd>FL edited Playlist clips, also by undo and redo.</dd></div>
+          <div><dt>paint</dt><dd>FL's editors, surfaces FL lays out and paints, FL's own drawing and theme colors.</dd></div>
+          <div><dt>raw</dt><dd>Anchors and hooks: FL's internals. A raw mod lists its FL builds and ships its own anchors.</dd></div>
+        </dl>
+        <p class="fine">Everything except <code>raw</code> holds on every FL build the platform supports.</p>
+      </div>
+      <div role="tabpanel" id="s-gate" aria-labelledby="t-s-gate">
+        <p>The platform loads mods in dependency order and refuses one, with a reason you can read, when:</p>
+        <ol class="gate">
+          <li><code>mod.json</code> is missing or isn't a JSON object</li>
+          <li>the <code>id</code> is malformed or isn't the folder's name</li>
+          <li>you turned the mod off</li>
+          <li>its <code>api</code> doesn't fit the platform's</li>
+          <li>it names a newer platform than the running one</li>
+          <li>a first-party mod's internal ABI differs from the platform's</li>
+          <li><code>fl_builds</code> doesn't hold the running FL build</li>
+          <li>a mod it depends on isn't loaded</li>
+          <li>the library doesn't open, or <code>fm_mod_main</code> returns non-zero</li>
+        </ol>
+        <p class="fine">A mod that doesn't load never stops FL or another mod.</p>
+      </div>
+      <div role="tabpanel" id="s-abi" aria-labelledby="t-s-abi">
+        <ul class="rules">
+          <li><code>FMHost</code> only grows at its end. A field never moves or changes meaning inside a major version.</li>
+          <li>Structs that cross the boundary start with their size, and enums gain values at their end.</li>
+          <li><code>FM_HAS(host, field)</code> tells a mod whether an older platform has a newer field.</li>
+          <li>The API is at 0.2. While the major is 0 the table may still change, so a mod's minor must match the platform's.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="extend" aria-labelledby="h-extend">
+  <div class="intro">
+    <p class="eyebrow">Contributing</p>
+    <h2 id="h-extend" tabindex="-1">Built to grow in four directions.</h2>
+    <p class="lead">Today Fruity Mods runs on macOS on Apple Silicon with FL Studio 2026, build 26.2.0.5708. Each direction of growth has one place in the tree and one guide.</p>
+    <p>The maintainers work on macOS. Other targets are welcome and reviewed, and the people who need them build them.</p>
+    <div class="status">
+      <div><h3><span class="chip built">built</span></h3><p>The platform with its loader, gate, hooks, anchors and FL services. The manager app. The SDK at API 0.2. The boundary test. All on macOS arm64 with FL 26.2.0.5708.</p></div>
+      <div><h3><span class="chip planned">planned</span></h3><p>The headers <code>os.h</code>, <code>arch.h</code>, <code>abi.h</code> and <code>native_view.h</code> with macOS behind them. Conformance suites. The platform in portable C. A CMake build, Windows and x64 stubs, CI. A catalog of third-party mods.</p></div>
+    </div>
+    <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/CONTRIBUTING.md">Contributing guide</a><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/code-style.md">Code style</a></p>
+  </div>
+  <div class="card" data-tabs>
+    <p class="card-title">Pick what you want to add</p>
+    <div role="tablist" aria-label="Directions">
+      <button type="button" role="tab" id="t-x-mod" aria-controls="x-mod">A mod</button>
+      <button type="button" role="tab" id="t-x-build" aria-controls="x-build">An FL build</button>
+      <button type="button" role="tab" id="t-x-os" aria-controls="x-os">An operating system</button>
+      <button type="button" role="tab" id="t-x-cpu" aria-controls="x-cpu">A CPU</button>
+    </div>
+    <div class="panels">
+      <div role="tabpanel" id="x-mod" aria-labelledby="t-x-mod">
+        <dl class="fields wide">
+          <div><dt>You touch</dt><dd>Your own folder or repository, and nothing in the platform.</dd></div>
+          <div><dt>You need</dt><dd>The SDK folder, clang and a Fruity Mods install with FL Studio.</dd></div>
+          <div><dt>Ship it</dt><dd>Zip the folder and publish it from your own repository. Users copy it into the <code>mods</code> folder.</dd></div>
+          <div><dt>Planned</dt><dd>A catalog in the repository, one JSON entry per mod by pull request, so the app lists and installs it.</dd></div>
+        </dl>
+        <p class="fine">A mod runs inside FL with full access to the user's session, so say what yours does and publish its source.</p>
+        <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/writing-a-mod.md">Guide: writing a mod</a></p>
+      </div>
+      <div role="tabpanel" id="x-build" aria-labelledby="t-x-build">
+        <dl class="fields wide">
+          <div><dt>You touch</dt><dd>Data files: the build's RTTI map and its anchor files. The tools only read your FL install.</dd></div>
+          <div><dt>The work</dt><dd>Make the map, start from the newest supported build's anchors and carry them over. A function whose signature occurs once in the new engine is at that place; the rest you find by hand in a disassembler.</dd></div>
+          <div><dt>Done when</dt><dd>The log shows no refused anchor and you went through the smoke checklist. Send the map, the anchor files and your results as one pull request.</dd></div>
+          <div><dt>Planned</dt><dd><code>tools/anchors/port.py</code> and <code>verify.py</code>, and maps checked into the repository.</dd></div>
+        </dl>
+        <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/anchors.md">Guide: anchors and FL builds</a></p>
+      </div>
+      <div role="tabpanel" id="x-os" aria-labelledby="t-x-os">
+        <dl class="fields wide">
+          <div><dt>You touch</dt><dd><code>platform/os/&lt;os&gt;</code>, <code>launcher/&lt;os&gt;</code> and a <code>HostOS</code> in the manager.</dd></div>
+          <div><dt>First, three facts</dt><dd>How the library gets into FL before FL's engine runs. Which compiler builds FL there. What FL's controls are to the OS.</dd></div>
+          <div><dt>Done when</dt><dd><code>conf_os</code> passes and the smoke checklist holds in a real FL, with FL's files at the checksums they had.</dd></div>
+          <div><dt>Planned</dt><dd><code>os.h</code> and the conformance suites. Targets named so far: macos-arm64 (built), macos-x64, windows-x64, windows-arm64.</dd></div>
+        </dl>
+        <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/porting.md">Guide: porting</a></p>
+      </div>
+      <div role="tabpanel" id="x-cpu" aria-labelledby="t-x-cpu">
+        <dl class="fields wide">
+          <div><dt>You touch</dt><dd><code>platform/hook/arch/&lt;arch&gt;</code>.</dd></div>
+          <div><dt>The interface</dt><dd><code>arch.h</code>, three functions: the bytes an inline hook overwrites, how many leading bytes can move to a trampoline, and the jump to write.</dd></div>
+          <div><dt>Done when</dt><dd><code>conf_arch</code> passes: the replacement runs, the original runs through the trampoline, and the platform refuses a second hook.</dd></div>
+          <div><dt>Planned</dt><dd><code>arch.h</code> and <code>conf_arch</code>. Today the arm64 code sits in <code>platform/hook</code>.</dd></div>
+        </dl>
+        <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/porting.md">Guide: porting</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="app" aria-labelledby="h-app">
+  <div class="intro">
+    <p class="eyebrow">The manager</p>
+    <h2 id="h-app" tabindex="-1">The app that starts FL with mods.</h2>
+    <p class="lead">Fruity Mods.app installs, updates and configures mods, and starts FL Studio with them beside your usual FL. One FL with mods runs at a time.</p>
+    <p>Before FL with mods opens a project, Fruity Mods copies the file. You take an earlier copy back from the Projects screen, and the app writes it as a new file.</p>
+    <p>The app binary is also a command line: <code>setup</code>, <code>list</code>, <code>install</code>, <code>remove</code>, <code>enable</code>, <code>disable</code>, <code>launch</code>, <code>update</code>, <code>uninstall</code>.</p>
+    <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/app.md">The app guide</a><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/backups.md">Backups and recovery</a></p>
+  </div>
+  <div class="card" data-tabs>
+    <figure class="shot">
+      <img src="img/app-projects.webp" width="1200" height="785" alt="The Projects screen of Fruity Mods.app: recent projects, each with its backups and an Open with mods button">
+      <figcaption>The Projects screen</figcaption>
+    </figure>
+    <div role="tablist" aria-label="Screens of the app">
+      <button type="button" role="tab" id="t-a-launch" aria-controls="a-launch">Launch</button>
+      <button type="button" role="tab" id="t-a-library" aria-controls="a-library">Library</button>
+      <button type="button" role="tab" id="t-a-projects" aria-controls="a-projects">Projects</button>
+      <button type="button" role="tab" id="t-a-settings" aria-controls="a-settings">Settings</button>
+      <button type="button" role="tab" id="t-a-about" aria-controls="a-about">About</button>
+    </div>
+    <div class="panels">
+      <p role="tabpanel" id="a-launch" aria-labelledby="t-a-launch">Starts a second FL beside your usual one. Three lights show what's ready: FL Studio and its build, the platform, and the mods that will load.</p>
+      <p role="tabpanel" id="a-library" aria-labelledby="t-a-library">Install, update and remove mods, turn them on and off, change their settings. A mod that didn't load shows Refused or Failed with the reason.</p>
+      <p role="tabpanel" id="a-projects" aria-labelledby="t-a-projects">Your recent projects, opened with mods in one click, and each project's backups with Restore as a copy.</p>
+      <p role="tabpanel" id="a-settings" aria-labelledby="t-a-settings">The FL Studio to start, backups, the update channel and the log level. A change here reaches a running FL at once.</p>
+      <p role="tabpanel" id="a-about" aria-labelledby="t-a-about">Versions of the app, the platform, the mod API and FL Studio, both logs, and Copy diagnostics for a bug report. If FL quits while a mod loads, the app names the mod and offers to turn it off.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="mods" aria-labelledby="h-mods">
+  <div class="intro">
+    <p class="eyebrow">First-party mods · alpha</p>
+    <h2 id="h-mods" tabindex="-1">Mods you add from the Library.</h2>
+    <p class="lead">You install the platform, then pick mods in the app's Library. Each mod is separate: switch on the ones you want and leave the rest off.</p>
+    <p>Three first-party mods are out as alpha. You can tell FL with mods apart by the Mods menu in its menu bar, with one section per mod.</p>
+    <p class="fine">In development: Sync Workflow, available on the nightly channel (Settings&nbsp;→&nbsp;Nightly&nbsp;mods).</p>
+  </div>
+  <div class="card" data-tabs>
+    <div role="tablist" aria-label="Mods">
+      <button type="button" role="tab" id="t-m-radial" aria-controls="m-radial">Radial Tools</button>
+      <button type="button" role="tab" id="t-m-ara" aria-controls="m-ara">ARA2 Support</button>
+      <button type="button" role="tab" id="t-m-splice" aria-controls="m-splice">Splice Browser</button>
+    </div>
+    <div class="panels">
+      <div role="tabpanel" id="m-radial" aria-labelledby="t-m-radial" class="with-pic">
+        <img src="img/radial-tools.webp" width="460" height="460" loading="lazy" alt="A ring of FL's tools around the pointer, one wedge per tool, the Delete wedge lit">
+        <div>
+          <ul class="rules">
+            <li>Control + middle mouse button over the Playlist or the Piano roll opens a ring of that editor's tools at the pointer, in your FL theme's colors.</li>
+            <li>Move toward a tool and let go to pick it. A tap keeps the ring open for a click.</li>
+            <li>The mod-writing guide uses it as the worked example for the SDK's <code>paint</code> capability.</li>
+          </ul>
+          <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/radial-tools.md">Radial Tools guide</a></p>
+        </div>
+      </div>
+      <div role="tabpanel" id="m-ara" aria-labelledby="t-m-ara">
+        <ul class="rules">
+          <li>Melodyne and other ARA2 plug-ins, as VST3 or Audio Unit, edit audio clips in place: <b>Edit with Melodyne</b> in a track's menu.</li>
+          <li>The plug-in edits each audio clip that plays through its mixer track.</li>
+          <li>ARA edits sit inside the plug-in's state and need FL with mods to play.</li>
+        </ul>
+        <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/ara.md">ARA2 Support guide</a></p>
+      </div>
+      <div role="tabpanel" id="m-splice" aria-labelledby="t-m-splice">
+        <ul class="rules">
+          <li>A SPLICE tab in FL's Browser with Splice's own Splice Sounds plug-in in it: sign in, search, preview and drag samples into FL.</li>
+          <li>Previews play through FL's mixer, in time with FL.</li>
+          <li>Searching and downloading need your Splice account. The mod hosts the plug-in and never sees your account.</li>
+        </ul>
+        <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/splice.md">Splice Browser guide</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="install" aria-labelledby="h-install">
+  <div class="intro">
+    <p class="eyebrow">Install</p>
+    <h2 id="h-install" tabindex="-1">One line in Terminal.</h2>
+    <div class="cmd"><code>curl -fsSL https://fruitymods.com/install | bash</code><button type="button" class="copy" aria-live="polite">Copy</button></div>
+    <p class="fine">Run the same line again to update; your settings stay. Add mods from the app's Library.</p>
+    <h3>You need</h3>
+    <ul class="rules">
+      <li>A Mac with Apple Silicon (M1 or later) and macOS 13 or later.</li>
+      <li>FL Studio 2026, build 26.2.0.5708. FL Studio &gt; About shows the build.</li>
+      <li>Your own FL Studio licence. Fruity Mods adds nothing to FL's licensing and never touches it.</li>
+    </ul>
+    <h3>The installer</h3>
+    <ol class="gate">
+      <li>checks for Apple Silicon and macOS 13</li>
+      <li>downloads the release zip and stops if its checksum doesn't match</li>
+      <li>moves Fruity Mods.app to <code>/Applications</code>, or <code>~/Applications</code> when that isn't writable</li>
+      <li>finds FL Studio, checks its build and installs the platform</li>
+      <li>opens the app</li>
+    </ol>
+  </div>
+  <div class="card">
+    <p class="card-title">Where things live</p>
+    <dl class="fields wide">
+      <div><dt>The app</dt><dd><code>/Applications/Fruity Mods.app</code></dd></div>
+      <div><dt>Platform, mods, settings</dt><dd><code>~/Library/Application Support/Fruity Mods</code></dd></div>
+      <div><dt>Project backups</dt><dd><code>~/Library/Application Support/Fruity Mods/Project Backups</code></dd></div>
+      <div><dt>Logs</dt><dd><code>~/Library/Logs/Fruity Mods</code></dd></div>
+    </dl>
+    <p class="card-title">Uninstall</p>
+    <div class="cmd"><code>"$HOME/Library/Application Support/Fruity Mods/uninstall.sh"</code><button type="button" class="copy" aria-live="polite">Copy</button></div>
+    <p class="fine">It removes the app, the platform and the mods. Your settings, mod data and project backups stay; add <code>--purge</code> to remove them and the logs too.</p>
+    <p class="card-title">Network and signing</p>
+    <ul class="rules">
+      <li>Fruity Mods uses the network for update checks and downloads from the project's GitHub releases. It sends no telemetry.</li>
+      <li>The app isn't signed by a registered Apple developer yet. Installed with the Terminal line, it opens as any other app.</li>
+    </ul>
+    <p class="jump"><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/getting-started.md">Getting started</a><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/troubleshooting.md">Troubleshooting</a><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/faq.md">FAQ</a></p>
+  </div>
+</section>
+
+<nav class="pager" aria-label="Previous and next section">
+  <a class="prev" href="#start"></a>
+  <span class="count" aria-hidden="true"></span>
+  <a class="next" href="#platform"></a>
+</nav>
+
 </main>
-<script>
-  document.getElementById("copy").addEventListener("click", async (e) => {
-    await navigator.clipboard.writeText(document.getElementById("cmd").textContent);
-    e.target.textContent = "Copied"; e.target.classList.add("done");
-    setTimeout(() => { e.target.textContent = "Copy"; e.target.classList.remove("done"); }, 1600);
-  });
-</script>
+
+<footer class="foot">
+  <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line. Other names belong to their owners.</p>
+  <p>The SDK is MIT. The source of the platform, the app and the first-party mods is public on <a href="https://github.com/qhashofficial/fruity-mods">GitHub</a>, with no open-source licence yet: all rights reserved.</p>
+</footer>
 </body>
 </html>
