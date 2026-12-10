@@ -54,7 +54,7 @@ h1 { margin: 0 0 8px; font-size: clamp(2.5rem, 5vw, 3.1rem); font-weight: 800; l
 .buttons .primary { border-color: var(--kiwi); background: var(--kiwi); color: #141a0c; }
 .buttons .primary:hover { border-color: #fff; }
 figure { margin: 0; }
-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 10px; }
+figure img { display: block; width: 100%; height: auto; }
 figcaption { margin-top: 10px; color: var(--muted); font-size: .85rem; }
 
 footer.row { color: var(--muted); font-size: .85rem; line-height: 1.6; }
