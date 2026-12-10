@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing a mod · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html" aria-current="page">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="writing-a-mod">Writing a mod</h1>
+<p>Draft. Parts marked <strong>planned</strong> are not in the tree yet.
+The reference is <a href="sdk.html">the SDK's README</a>, <a
+href="https://github.com/qhashofficial/fruity-mods/blob/main/sdk/include/fruitymods.h"><code>fruitymods.h</code></a>
+(every function has a comment) and <a
+href="manifest.html">manifest.md</a>; this page is the walk
+through.</p>
+<p>A mod is a folder with <code>mod.json</code> and one library. The
+library includes one header, exports one function and links against
+nothing of Fruity Mods: the platform hands it a table of functions,
+<code>FMHost</code>. You need the SDK folder (<code>sdk/</code> here, or
+the SDK repository), <code>clang</code> and a Fruity Mods install with
+FL Studio.</p>
+<h2 id="1-start-from-the-template">1. Start from the template</h2>
+<pre><code>cp -R sdk/template ~/counter &amp;&amp; cd ~/counter
+# in mod.json: &quot;id&quot;: &quot;counter&quot;, &quot;name&quot;: &quot;Counter&quot;; rename template.c to counter.c
+make SDK=/path/to/sdk                 # builds counter.dylib
+dest=&quot;$HOME/Library/Application Support/Fruity Mods/mods/counter&quot;   # the folder&#39;s name is the id
+mkdir -p &quot;$dest&quot; &amp;&amp; cp mod.json counter.dylib &quot;$dest/&quot;</code></pre>
+<p>Start FL from the Fruity Mods app. The mod has a section in FL's
+<strong>Mods</strong> menu and a page in <strong>Mods &gt;
+Settings…</strong>. A mod loads at FL's start: after a rebuild, copy and
+restart FL.</p>
+<h2 id="2-the-entry-point">2. The entry point</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;fruitymods.h&quot;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">const</span> FMHost <span class="op">*</span>host<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> opened<span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> show<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> <span class="dt">int</span> track<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> text<span class="op">[</span><span class="dv">64</span><span class="op">];</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    snprintf<span class="op">(</span>text<span class="op">,</span> <span class="kw">sizeof</span> text<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%d</span><span class="st"> projects opened&quot;</span><span class="op">,</span> opened<span class="op">);</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>host<span class="op">-&gt;</span>setting_bool<span class="op">(</span>host<span class="op">,</span> <span class="st">&quot;counter.loud&quot;</span><span class="op">,</span> <span class="dv">0</span><span class="op">))</span> host<span class="op">-&gt;</span>bubble<span class="op">(</span>host<span class="op">,</span> text<span class="op">);</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> host<span class="op">-&gt;</span>hint<span class="op">(</span>host<span class="op">,</span> text<span class="op">);</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> project_opened<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> FMEvent event<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    opened<span class="op">++;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    host<span class="op">-&gt;</span>log<span class="op">(</span>host<span class="op">,</span> FM_LOG_INFO<span class="op">,</span> path <span class="op">?</span> path <span class="op">:</span> <span class="st">&quot;a new project&quot;</span><span class="op">);</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_mod_main<span class="op">(</span><span class="dt">const</span> FMHost <span class="op">*</span>h<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    host <span class="op">=</span> h<span class="op">;</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    host<span class="op">-&gt;</span>command<span class="op">(</span>host<span class="op">,</span> <span class="st">&quot;show&quot;</span><span class="op">,</span> <span class="st">&quot;Show how many projects were opened&quot;</span><span class="op">,</span> show<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    host<span class="op">-&gt;</span>menu_item<span class="op">(</span>host<span class="op">,</span> <span class="st">&quot;Show count&quot;</span><span class="op">,</span> <span class="st">&quot;show&quot;</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    host<span class="op">-&gt;</span>on<span class="op">(</span>host<span class="op">,</span> FM_EVENT_PROJECT_OPENED<span class="op">,</span> project_opened<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The platform calls <code>fm_mod_main</code> once, on FL's main
+thread, before FL's engine has loaded. Register there and return 0; a
+non-zero result turns the mod off for the run. Every later call into
+your mod is a callback you registered, on FL's main thread. Return from
+callbacks fast: FL waits.</p>
+<ul>
+<li>A <strong>command</strong> is <code>&lt;id&gt;.&lt;name&gt;</code>.
+Menu items, shortcuts and track-menu items run commands.</li>
+<li><strong>Settings</strong> are declared in <code>mod.json</code>; the
+platform builds the page and holds the values. Keys start with
+<code>&lt;id&gt;.</code>:</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;settings&quot;</span><span class="er">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;key&quot;</span><span class="fu">:</span> <span class="st">&quot;counter.loud&quot;</span><span class="fu">,</span> <span class="dt">&quot;label&quot;</span><span class="fu">:</span> <span class="st">&quot;Show in a bubble&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;bool&quot;</span><span class="fu">,</span> <span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>              <span class="dt">&quot;help&quot;</span><span class="fu">:</span> <span class="st">&quot;Off: the count goes to FL&#39;s hint bar.&quot;</span><span class="fu">}</span><span class="ot">]</span></span></code></pre></div>
+<ul>
+<li><strong>Events</strong> arrive through <code>host-&gt;on</code>.
+<code>FM_EVENT_SETTING_CHANGED</code> also fires when the user changes a
+value in the manager while FL runs.</li>
+</ul>
+<h2 id="3-capabilities">3. Capabilities</h2>
+<p>Anything beyond commands, settings and the basic events is a
+capability. Name it in <code>mod.json</code>
+(<code>"capabilities": ["undo"]</code>); the platform starts that
+service before your entry point. Whether it works on the running FL
+build is known once FL's engine has loaded:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> ready<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>host<span class="op">-&gt;</span>has<span class="op">(</span>host<span class="op">,</span> FM_CAP_UNDO<span class="op">))</span> host<span class="op">-&gt;</span>log<span class="op">(</span>host<span class="op">,</span> FM_LOG_INFO<span class="op">,</span> <span class="st">&quot;no undo on this FL build&quot;</span><span class="op">);</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* in fm_mod_main: */</span> host<span class="op">-&gt;</span>on_engine_loaded<span class="op">(</span>host<span class="op">,</span> ready<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>undo</code></td>
+<td><code>undo_begin</code> and <code>undo_end</code>: what you change
+between them is one entry in FL's history; history events</td>
+</tr>
+<tr>
+<td><code>track_menu</code></td>
+<td>items in the Playlist's track menu, with the track they were opened
+on</td>
+</tr>
+<tr>
+<td><code>mixer_events</code>, <code>clip_events</code></td>
+<td>FL changed the mixer; FL edited Playlist clips</td>
+</tr>
+<tr>
+<td><code>paint</code></td>
+<td>FL's editors (current tool, presses in the grid), surfaces FL lays
+out and paints, FL's own drawing and theme colors</td>
+</tr>
+<tr>
+<td><code>raw</code></td>
+<td>anchors and hooks: FL's internals</td>
+</tr>
+</tbody>
+</table>
+<p>One user action is one undo step: wrap what a command changes in one
+<code>undo_begin</code> and <code>undo_end</code>.</p>
+<p><a href="https://github.com/qhashofficial/fruity-mods/tree/main/mods/radial">Radial Tools</a> is the worked example
+for <code>paint</code>: it claims a press in the editor's grid with
+<code>editor_on_press</code>, shows a surface with
+<code>surface_new</code> and <code>surface_show</code>, draws with
+<code>paint_sector</code> and <code>paint_tool</code> in FL's colors,
+and switches the tool with <code>editor_set_tool</code>.</p>
+<h2 id="4-stay-portable-or-go-raw">4. Stay portable, or go raw</h2>
+<p>Everything except <code>raw</code> holds on every FL build the
+platform supports, and on every OS and CPU it will run on: the template
+compiles for Windows unchanged. Keep OS calls out of your mod and it is
+recompiled, not ported. If you do need the OS (a native view, a plug-in
+host), keep that code in files of its own behind a header of your
+own.</p>
+<p><code>raw</code> is different. <code>anchor</code>,
+<code>anchor_field</code>, <code>resolve_method</code>,
+<code>hook_method</code> and <code>hook_anchor</code> reach FL's
+internals, and those move with every FL build. A raw mod:</p>
+<ul>
+<li>lists the builds it was made for in <code>fl_builds</code>; on
+another build the gate refuses it with a reason;</li>
+<li>ships its own anchors in <code>anchors/&lt;build&gt;.json</code>
+(format and rules: <a href="anchors.html">anchors.md</a>);</li>
+<li>gets one hook per method or anchor: when another mod hooked it
+first, <code>hook_*</code> returns 0. Handle that;</li>
+<li>calls FL's original from its replacement, on FL's main thread, and
+never keeps FL's objects across a project load without checking them
+again.</li>
+</ul>
+<p>Planned: <code>targets</code> in <code>mod.json</code> to ship one
+mod for several OS and CPU pairs, and
+<code>anchors/&lt;target&gt;/&lt;build&gt;.json</code>.</p>
+<p>Before you reach for <code>raw</code>, ask for the capability: open
+an issue that says what your mod needs from FL. A service in the
+platform is renewed for each FL build once, for every mod.</p>
+<h2 id="5-test-without-fl">5. Test without FL</h2>
+<p>Your mod only talks to the table, so a test can be the host. Fill an
+<code>FMHost</code> with your own functions, call
+<code>fm_mod_main</code>, then call what the mod registered:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> FMTrackCallback run<span class="op">;</span> <span class="dt">static</span> <span class="dt">void</span> <span class="op">*</span>run_ctx<span class="op">;</span> <span class="dt">static</span> <span class="dt">char</span> said<span class="op">[</span><span class="dv">128</span><span class="op">];</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> command<span class="op">(</span><span class="dt">const</span> FMHost <span class="op">*</span>h<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>n<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>hint<span class="op">,</span> FMTrackCallback r<span class="op">,</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">)</span> <span class="op">{</span> run <span class="op">=</span> r<span class="op">;</span> run_ctx <span class="op">=</span> ctx<span class="op">;</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">void</span> hint<span class="op">(</span><span class="dt">const</span> FMHost <span class="op">*</span>h<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">)</span> <span class="op">{</span> snprintf<span class="op">(</span>said<span class="op">,</span> <span class="kw">sizeof</span> said<span class="op">,</span> <span class="st">&quot;</span><span class="sc">%s</span><span class="st">&quot;</span><span class="op">,</span> text<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* … one stand-in per function the mod calls … */</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    FMHost h <span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">};</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    h<span class="op">.</span>size <span class="op">=</span> <span class="kw">sizeof</span> h<span class="op">;</span> h<span class="op">.</span>command <span class="op">=</span> command<span class="op">;</span> h<span class="op">.</span>hint <span class="op">=</span> hint<span class="op">;</span> <span class="co">/* … */</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fm_mod_main<span class="op">(&amp;</span>h<span class="op">)</span> <span class="op">||</span> <span class="op">!</span>run<span class="op">)</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    run<span class="op">(</span>run_ctx<span class="op">,</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> strcmp<span class="op">(</span>said<span class="op">,</span> <span class="st">&quot;0 projects opened&quot;</span><span class="op">)</span> <span class="op">!=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Keep your decisions in functions that take plain values (Radial's
+ring geometry is one file with no FL in it) and test those directly.
+<code>tests/sdk_build.sh</code> and <code>mods/radial/tests/</code> in
+this repository do both.</p>
+<h2 id="6-when-it-doesnt-load">6. When it doesn't load</h2>
+<ul>
+<li>The manager's Library and the mod's page in <strong>Mods &gt;
+Settings…</strong> show the gate's reason: a wrong <code>id</code>, an
+<code>api</code> the platform doesn't have, an FL build outside
+<code>fl_builds</code>, a missing dependency, a library that won't
+open.</li>
+<li>The log is <code>~/Library/Logs/Fruity Mods/fruitymods.log</code>;
+your lines carry <code>[&lt;id&gt;]</code>. Set the log level to debug
+in the Fruity Mods settings page for per-event lines.</li>
+<li>If FL quits while your mod starts, the manager says which mod was
+loading and offers to turn it off.</li>
+<li><code>nm -gU yourmod.dylib</code> must list
+<code>_fm_mod_main</code> and nothing else of yours. Build with
+<code>-fvisibility=hidden</code>.</li>
+</ul>
+<h2 id="7-rules-inside-fl">7. Rules inside FL</h2>
+<ul>
+<li>No constructors, no <code>+load</code>: <code>fm_mod_main</code> is
+the only way in.</li>
+<li>Objective-C class names start with the manifest's
+<code>objc_prefix</code>; all mods share one class name space.</li>
+<li>Never read, map or change anything to do with FL's licensing. Never
+change FL's files on disk.</li>
+<li>A project saved with your mod must open in plain FL as an ordinary
+project.</li>
+<li>Add no lock, allocation or wait to FL's audio thread.</li>
+</ul>
+<h2 id="8-compatibility">8. Compatibility</h2>
+<p><code>FMHost</code> only grows at its end. <code>mod.json</code>'s
+<code>api</code> names the API you built against; before 1.0 the
+platform's minor must match it. To run on a platform older than your
+header, check a newer field first:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>FM_HAS<span class="op">(</span>host<span class="op">,</span> editor_active<span class="op">))</span> active <span class="op">=</span> host<span class="op">-&gt;</span>editor_active<span class="op">(</span>host<span class="op">);</span></span></code></pre></div>
+<h2 id="9-share-it">9. Share it</h2>
+<p>Zip the folder (<code>mod.json</code>, the library,
+<code>anchors/</code>) and publish it from your own repository. Users
+copy it into the <code>mods</code> folder. Planned: a catalog in this
+repository, one JSON entry per mod added by pull request, so the manager
+lists and installs it; the manager will say before the install that a
+mod runs inside FL with full access.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/writing-a-mod.md">docs/dev/writing-a-mod.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

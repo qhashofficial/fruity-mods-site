@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The app · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html" aria-current="page">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="the-fruity-mods-app">The Fruity Mods app</h1>
+<p>The app installs and configures mods and starts FL Studio with them.
+Its sidebar has five screens; the <strong>Launch FL Studio</strong>
+button stays at the bottom of every one.</p>
+<h2 id="launch">Launch</h2>
+<p><img src="images/launch.png" alt="Launch" /></p>
+<ul>
+<li><strong>Launch FL Studio with mods</strong> starts a second FL
+beside your usual one, with your own FL settings, plug-ins and projects.
+If FL with mods already runs, the button brings it to the front.</li>
+<li>Three lights show what's ready: FL Studio (found, and whether its
+build is supported), the platform, and the mods that will load.</li>
+<li><strong>Recent projects</strong> opens a project with mods in one
+click.</li>
+</ul>
+<p>Only one FL with mods runs at a time. Your usual FL can run beside
+it.</p>
+<h2 id="library">Library</h2>
+<p><img src="images/library.png"
+alt="Library" /></p>
+<ul>
+<li><strong>Installed</strong>: your mods, each with a switch. A switch
+applies the next time FL starts.</li>
+<li><strong>Available</strong>: mods you can install.
+<strong>Updates</strong>: newer builds, with
+<strong>Update</strong>.</li>
+<li><strong>Nightly</strong> mods are still in development: Available
+lists them only while <strong>Nightly mods</strong> is on in Settings,
+with a <strong>Nightly</strong> mark. A nightly mod you installed stays,
+loads and gets its updates either way.</li>
+<li>Select a mod to see its version, its state and its settings.
+<strong>Remove…</strong> takes it out; its settings stay, so installing
+it again brings them back.</li>
+</ul>
+<p>States you can see: <strong>On</strong>, <strong>Off</strong>,
+<strong>Needs restart</strong> (changed while FL runs),
+<strong>Refused</strong> or <strong>Failed</strong> with the reason (for
+example "made for FL 26.2.0.5708, this is FL …").</p>
+<h2 id="projects">Projects</h2>
+<p><img src="images/projects.png"
+alt="Projects" /></p>
+<p>Your recent projects: FL's own recent list plus the projects you
+opened with mods, newest first.</p>
+<ul>
+<li><strong>Open with mods</strong> opens the project in FL with mods,
+starting FL if needed.</li>
+<li>The <strong>⋯</strong> button: <strong>Show in Finder</strong>, and
+the project's backups with <strong>Restore as a copy…</strong>. See <a
+href="backups.html">Backups and recovery</a>.</li>
+</ul>
+<h2 id="settings">Settings</h2>
+<p><img src="images/settings.png"
+alt="Settings" /></p>
+<p>The same pages as <strong>Mods &gt; Settings…</strong> in FL; a
+change here reaches a running FL at once. The Fruity Mods page:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FL Studio</td>
+<td>The FL Studio to start. <strong>Find automatically</strong> or
+<strong>Choose…</strong>; the build shows whether it's supported.</td>
+</tr>
+<tr>
+<td>Back up projects when they are opened</td>
+<td>A copy of each project FL with mods opens, made before FL reads it:
+from the app (Launch with a project, Open with mods) and inside FL (File
+&gt; Open, recent projects, the Browser, a drop, the Finder). New
+projects, templates and FL's demos aren't copied. On by default.</td>
+</tr>
+<tr>
+<td>Backups kept per project</td>
+<td>5, 10 (default), 25, 50 or All; the oldest go first.</td>
+</tr>
+<tr>
+<td>Backups folder</td>
+<td><strong>Show in Finder</strong>.</td>
+</tr>
+<tr>
+<td>Update channel</td>
+<td><strong>Stable</strong>: the latest release on GitHub. <strong>Local
+build</strong>: a folder you built with <code>make dist</code>.</td>
+</tr>
+<tr>
+<td>Check for updates automatically</td>
+<td>Looks for a new release when the app starts.</td>
+</tr>
+<tr>
+<td>Nightly mods</td>
+<td>Library also lists mods that are still in development. They can
+change or break with any update. Off by default; turning it off removes
+nothing.</td>
+</tr>
+<tr>
+<td>Log level</td>
+<td><strong>info</strong>, or <strong>debug</strong> to log every event
+and click.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="about">About</h2>
+<p><img src="images/about.png" alt="About" /></p>
+<ul>
+<li>Versions of the app, the platform, the mod API and FL Studio, and
+whether FL runs with mods now.</li>
+<li><strong>FL Studio log</strong> and <strong>App log</strong>, with a
+filter, and <strong>Reveal log</strong> in Finder.</li>
+<li><strong>Copy diagnostics</strong> copies the versions, your FL
+build, macOS and every mod's state, ready to paste into a bug
+report.</li>
+<li><strong>Uninstall…</strong> removes Fruity Mods (see the <a
+href="https://github.com/qhashofficial/fruity-mods/blob/main/README.md#uninstall">README</a>).</li>
+</ul>
+<h2 id="crash-banner">Crash banner</h2>
+<p>When FL with mods quits unexpectedly, a banner shows on every screen
+until you dismiss it. If FL stopped while a mod was loading, the banner
+names the mod ("FL Studio quit while loading ARA2 Support") and offers
+<strong>Turn ARA2 Support off</strong>, so FL starts with the other
+mods.</p>
+<h2 id="command-line">Command line</h2>
+<p>The app binary is also a command-line tool:</p>
+<pre><code>&quot;/Applications/Fruity Mods.app/Contents/MacOS/FruityMods&quot; list</code></pre>
+<p>Commands: <code>setup</code>, <code>list</code>,
+<code>install &lt;id&gt;</code>, <code>remove &lt;id&gt;</code>,
+<code>enable &lt;id&gt;</code>, <code>disable &lt;id&gt;</code>,
+<code>launch [project]</code>, <code>update</code>,
+<code>uninstall [--purge]</code>. Details in <a
+href="https://github.com/qhashofficial/fruity-mods/blob/main/app/README.md">app/README.md</a>.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/app.md">docs/guide/app.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,4 +1,5 @@
-/* Fruity Mods: one page, two columns. Section names on the left, their text on the right. */
+/* Fruity Mods: two columns, section names on the left and their text on the right.
+   The same file styles the Mods page and the docs (their part is at the end). */
 :root {
   --bg: #212428;
   --raised: #2b2f34;
@@ -54,8 +55,60 @@ h1 { margin: 0 0 8px; font-size: clamp(2.5rem, 5vw, 3.1rem); font-weight: 800; l
 .buttons .primary { border-color: var(--kiwi); background: var(--kiwi); color: #141a0c; }
 .buttons .primary:hover { border-color: #fff; }
 figure { margin: 0; }
-figure img { display: block; width: 100%; height: auto; }
+.top figure img { display: block; width: 100%; height: auto; }
 figcaption { margin-top: 10px; color: var(--muted); font-size: .85rem; }
 
 footer.row { color: var(--muted); font-size: .85rem; line-height: 1.6; }
 footer p { margin-bottom: .5em; }
+
+/* ---- the bar at the top of every page: home on the left, the site's sections on the right ---- */
+.site, .site nav { display: flex; align-items: center; gap: 22px; }
+.site { flex-wrap: wrap; justify-content: space-between; max-width: 1120px; margin: 0 auto; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+nav.site { justify-content: flex-end; }  /* the home page has its name below, so only the links */
+.site a { color: var(--text); font-weight: 600; text-decoration: none; }
+.site a:hover, .site a[aria-current] { color: var(--kiwi); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand img { display: block; }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { top: 10px; left: 12px; z-index: 1; padding: 6px 12px; border-radius: 6px; background: var(--raised); }
+
+/* ---- the Mods page: screenshots side by side where they fit ---- */
+.row h3 { margin: 1.8em 0 .5em; font-size: 1.05rem; line-height: 1.4; }
+.shots { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px 24px; margin-bottom: 1.4em; }
+.shots figure { min-width: 0; }
+.shots img { display: block; max-width: 100%; height: auto; }
+.shots figcaption { margin-top: 6px; }
+
+/* ---- docs: the page list on the left, the page on the right; phones get the list folded above ---- */
+.docs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; max-width: 1120px; margin: 0 auto; padding: 24px 0 56px; }
+.pages summary { padding: 9px 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--raised); font-weight: 600; cursor: pointer; }
+.pages summary::marker { color: var(--kiwi); }
+.pages h2 { margin: 20px 0 6px; color: var(--muted); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+.pages ul { margin: 0; padding: 0; list-style: none; }
+.pages li { margin: 0; padding: 0; }
+.pages a { display: block; padding: 4px 0 4px 12px; border-left: 2px solid var(--rule); color: var(--text); font-size: .92rem; line-height: 1.45; text-decoration: none; }
+.pages a:hover { color: var(--kiwi); }
+.pages a[aria-current] { border-left-color: var(--kiwi); color: var(--kiwi); font-weight: 600; }
+.tag { margin-left: 4px; color: var(--muted); font-size: .82em; font-weight: 400; }
+@media (min-width: 860px) {
+  .docs { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; padding-top: 40px; }
+  .pages { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding-bottom: 24px; }
+  .pages summary { display: none; }
+  .pages nav > h2:first-child { margin-top: 4px; }
+  .docs-foot { grid-template-columns: 220px minmax(0, 1fr); }  /* the note lines up with the text */
+}
+
+.doc { min-width: 0; max-width: 46rem; }
+.doc h1 { margin: 0 0 .7em; font-size: 2.2rem; line-height: 1.15; letter-spacing: -.03em; }
+.doc h2 { margin: 2.2em 0 .7em; font-size: 1.45rem; }
+.doc h3 { margin: 1.8em 0 .6em; font-size: 1.12rem; line-height: 1.4; }
+.doc img { max-width: 100%; height: auto; vertical-align: middle; }
+.doc :not(pre) > code { padding: .12em .38em; border-radius: 5px; background: var(--raised); }
+.doc pre { margin: 0 0 1.2em; padding: 12px 16px; overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--raised); font: .84rem/1.55 var(--mono); }
+.doc pre code { font: inherit; }
+.doc table { display: block; max-width: 100%; overflow-x: auto; margin: 0 0 1.2em; border-collapse: collapse; font-size: .92rem; line-height: 1.5; }
+.doc th, .doc td { padding: 7px 12px; border: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.doc th { background: var(--raised); }
+.doc blockquote { margin: 0 0 1em; padding-left: 1em; border-left: 3px solid var(--rule); color: var(--muted); }
+.doc hr { margin: 2em 0; border: 0; border-top: 1px solid var(--rule); }
+.doc .source { margin-top: 3em; color: var(--muted); font-size: .85rem; }

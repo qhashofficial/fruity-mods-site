@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contributing · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html" aria-current="page">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="contributing-to-fruity-mods">Contributing to Fruity Mods</h1>
+<p>Draft. It describes how the project is meant to take contributions;
+parts marked <strong>planned</strong> are not in place yet.</p>
+<p>Fruity Mods is a mod platform for FL Studio. Today it runs on macOS
+on Apple Silicon with FL Studio 2026, build 26.2.0.5708. It is built to
+grow in four directions, and each has a guide:</p>
+<table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Read</th>
+<th>You touch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>write a mod</td>
+<td><a
+href="writing-a-mod.html">docs/dev/writing-a-mod.md</a></td>
+<td>your own folder or repository; nothing here</td>
+</tr>
+<tr>
+<td>support a new FL build</td>
+<td><a href="anchors.html">docs/dev/anchors.md</a></td>
+<td>data files under <code>anchors/</code> and <code>maps/</code></td>
+</tr>
+<tr>
+<td>port to another OS or CPU</td>
+<td><a href="porting.html">docs/dev/porting.md</a></td>
+<td><code>platform/os/&lt;os&gt;</code>,
+<code>platform/hook/arch/&lt;arch&gt;</code>,
+<code>launcher/&lt;os&gt;</code></td>
+</tr>
+<tr>
+<td>change the platform, a first-party mod or the manager</td>
+<td><a href="architecture.html">docs/dev/architecture.md</a></td>
+<td><code>platform/</code>, <code>mods/</code>, <code>app/</code></td>
+</tr>
+</tbody>
+</table>
+<p>The maintainers work on macOS. Other targets are welcome and
+reviewed, and they are built by the people who need them.</p>
+<h2 id="rules-that-are-not-up-for-discussion">Rules that are not up for
+discussion</h2>
+<ul>
+<li>FL Studio on disk is never modified. The platform lives in memory of
+a second FL process the user starts on purpose.</li>
+<li>Nothing reads, maps, hooks or changes FL's licensing, registration
+or activation. A change that does is closed.</li>
+<li>A project saved with mods opens in plain FL as an ordinary
+project.</li>
+<li>Work goes through FL's own functions on FL's main thread. One user
+action is one undo step.</li>
+<li>The audio thread gets no lock, no allocation and no added
+latency.</li>
+<li>The public C ABI (<code>sdk/include/fruitymods.h</code>) only grows:
+fields are appended, nothing moves or changes meaning.</li>
+<li>Use your own FL Studio licence for testing, and official
+plug-ins.</li>
+</ul>
+<h2 id="set-up">Set up</h2>
+<ul>
+<li>An Apple Silicon Mac, macOS 13 or later, the Xcode Command Line
+Tools, Python 3.</li>
+<li>FL Studio in the supported build, for anything you want to see
+running. The tests don't need it.</li>
+<li>Planned: CMake and Ninja for the cross-target checks.</li>
+</ul>
+<pre><code>make            # the platform and the mods, in build/
+make test       # every test suite; no FL Studio needed
+make app        # build/Fruity Mods.app
+make install    # a release built from your checkout, installed as a user gets it</code></pre>
+<p><code>make test</code> never starts or touches your FL Studio. The
+native tests run a stand-in executable with the platform injected; logs
+and settings go to a temporary folder.</p>
+<h2 id="where-things-go">Where things go</h2>
+<table>
+<thead>
+<tr>
+<th>Folder</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>platform/core</code>, <code>hook</code>, <code>fl</code>,
+<code>ui</code></td>
+<td>the platform, portable; no OS header</td>
+</tr>
+<tr>
+<td><code>platform/os/&lt;os&gt;</code>,
+<code>platform/hook/arch/&lt;arch&gt;</code></td>
+<td>one OS, one CPU (planned; today the macOS code is still mixed into
+the folders above)</td>
+</tr>
+<tr>
+<td><code>platform/anchors</code>, <code>platform/maps</code></td>
+<td>data per FL build</td>
+</tr>
+<tr>
+<td><code>mods/&lt;id&gt;</code></td>
+<td>a first-party mod: <code>mod.json</code>, sources,
+<code>anchors/</code>, <code>tests/</code></td>
+</tr>
+<tr>
+<td><code>sdk</code></td>
+<td>the public header, the template mod, the SDK's docs</td>
+</tr>
+<tr>
+<td><code>app</code></td>
+<td>the manager: <code>FruityModsKit</code> (logic) and its
+frontends</td>
+</tr>
+<tr>
+<td><code>tests</code></td>
+<td>suites that cut across the above; a mod's own tests live in the
+mod</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>contributor tooling: the RTTI map, the FL install check,
+packaging</td>
+</tr>
+<tr>
+<td><code>docs/guide</code>, <code>docs/dev</code></td>
+<td>for users; for contributors</td>
+</tr>
+</tbody>
+</table>
+<p><code>tests/boundaries.sh</code> enforces the layering: the platform
+includes no mod, a mod includes no other mod, a mod exports only
+<code>fm_mod_main</code>, no FL offset is written in code, no source
+file passes 800 lines. Run it before you push; it is part of
+<code>make test</code>.</p>
+<h2 id="code-and-comments">Code and comments</h2>
+<p><a href="code-style.html">docs/dev/code-style.md</a> is the
+standard for code and comments. Three things specific to this
+layout:</p>
+<ul>
+<li>A header that crosses a layer or a module is plain C: UTF-8 strings,
+fixed-width integers, structs that start with their size, callbacks with
+a context pointer.</li>
+<li>A file that needs one OS is named for it
+(<code>shell_macos.m</code>) or lives in
+<code>platform/os/&lt;os&gt;</code>.</li>
+<li>Anything that knows an FL offset or an FL function goes through a
+named anchor.</li>
+</ul>
+<h2 id="what-a-change-needs">What a change needs</h2>
+<ul>
+<li><strong>Tests.</strong> New logic comes with a test that runs
+without FL: a pure test beside the code, a fake-FL scenario, or a fake
+<code>FMHost</code> for an SDK mod. A bug fix comes with the test that
+failed before it.</li>
+<li><strong>A run in FL</strong> when you touched the FL layer, a hook
+or a first-party mod. Say in the pull request which FL build you used
+and what you did; for a new FL build or a port, the smoke checklist of
+the guide. No test in this repository starts FL, so a maintainer repeats
+your steps before merging.</li>
+<li><strong>Docs.</strong> A user-visible change updates
+<code>docs/guide/</code>. A new SDK function has its comment in the
+header, a line in <code>sdk/README.md</code> and the layout recorded
+(<code>tests/sdk_build.sh --record-layout</code>).</li>
+<li><strong>No behaviour change hidden in a move.</strong> A commit
+either moves or renames code, or changes what it does.</li>
+</ul>
+<h2 id="commits-and-pull-requests">Commits and pull requests</h2>
+<ul>
+<li>Title: <code>type(scope): summary</code>, lower case, no full stop.
+Types: <code>feat</code>, <code>fix</code>, <code>refactor</code>,
+<code>test</code>, <code>docs</code>, <code>build</code>,
+<code>chore</code>. Scope: <code>platform</code>, <code>sdk</code>,
+<code>app</code>, a mod's id, <code>anchors</code>, <code>arch</code>.
+Then one plain sentence that says what changed.</li>
+<li>One topic per pull request. <code>make test</code> green.</li>
+<li>A pull request that adds to the SDK says which mod needs the
+function. One that adds an import of an internal platform function to a
+first-party mod says why the SDK can't serve it (planned: a checked-in
+list makes the build ask).</li>
+</ul>
+<h2 id="reporting-a-bug">Reporting a bug</h2>
+<p>Include FL Studio's build (FL Studio &gt; About), the Fruity Mods
+version and commit (the last line of FL's Mods menu), which mods were
+on, the steps, and
+<code>~/Library/Logs/Fruity Mods/fruitymods.log</code>. The manager's
+About page has <strong>Copy diagnostics</strong>. If FL crashed, attach
+FL's crash log too. Check first that plain FL doesn't do the same.</p>
+<h2 id="third-party-mods">Third-party mods</h2>
+<p>You don't need this repository's permission to publish a mod: build
+on the SDK and ship it from your own. A mod runs inside FL with full
+access to the user's session, so say what yours does and publish its
+source. Planned: a catalog here, one entry per mod by pull request,
+which the manager lists.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

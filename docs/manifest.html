@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mod.json · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html" aria-current="page">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="modjson">mod.json</h1>
+<p>A JSON object in the mod's folder. The folder's name is the mod's
+id.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;manifest&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;radial&quot;</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;Radial Tools&quot;</span><span class="fu">,</span> <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="st">&quot;0.1.0&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Control + middle mouse button over the Playlist or the Piano roll opens a radial tool picker.&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;author&quot;</span><span class="fu">:</span> <span class="st">&quot;Fruity Mods&quot;</span><span class="fu">,</span> <span class="dt">&quot;homepage&quot;</span><span class="fu">:</span> <span class="st">&quot;&quot;</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;api&quot;</span><span class="fu">:</span> <span class="st">&quot;0.2&quot;</span><span class="fu">,</span> <span class="dt">&quot;platform&quot;</span><span class="fu">:</span> <span class="st">&quot;0.1.0&quot;</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;fl_builds&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;26.2.0.5708&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;capabilities&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;raw&quot;</span><span class="ot">,</span> <span class="st">&quot;paint&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;depends&quot;</span><span class="fu">:</span> <span class="ot">[]</span><span class="fu">,</span> <span class="dt">&quot;order&quot;</span><span class="fu">:</span> <span class="dv">30</span><span class="fu">,</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;library&quot;</span><span class="fu">:</span> <span class="st">&quot;radial.dylib&quot;</span><span class="fu">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;settings&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;key&quot;</span><span class="fu">:</span> <span class="st">&quot;radial.trigger&quot;</span><span class="fu">,</span> <span class="dt">&quot;label&quot;</span><span class="fu">:</span> <span class="st">&quot;Opens with&quot;</span><span class="fu">,</span> <span class="dt">&quot;type&quot;</span><span class="fu">:</span> <span class="st">&quot;choice&quot;</span><span class="fu">,</span> <span class="dt">&quot;default&quot;</span><span class="fu">:</span> <span class="st">&quot;control+middle&quot;</span><span class="fu">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>                <span class="dt">&quot;options&quot;</span><span class="fu">:</span> <span class="ot">[[</span><span class="st">&quot;control+middle&quot;</span><span class="ot">,</span> <span class="st">&quot;Control + middle button&quot;</span><span class="ot">],</span> <span class="ot">[</span><span class="st">&quot;shift+middle&quot;</span><span class="ot">,</span> <span class="st">&quot;Shift + middle button&quot;</span><span class="ot">]]</span><span class="fu">,</span> <span class="dt">&quot;help&quot;</span><span class="fu">:</span> <span class="st">&quot;…&quot;</span><span class="fu">}</span><span class="ot">]</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manifest</code></td>
+<td>yes</td>
+<td>the format of this file: <code>1</code></td>
+</tr>
+<tr>
+<td><code>id</code></td>
+<td>yes</td>
+<td><code>[a-z][a-z0-9_]{1,23}</code>, equal to the folder's name;
+prefixes the mod's commands and setting keys</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>shown in the Mods menu (the mod's section), the settings window and
+the app</td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>yes</td>
+<td>the mod's version, shown to the user</td>
+</tr>
+<tr>
+<td><code>api</code></td>
+<td>yes</td>
+<td>the Fruity Mods API it was built for,
+<code>"&lt;major&gt;.&lt;minor&gt;"</code> (README, ABI)</td>
+</tr>
+<tr>
+<td><code>description</code>, <code>author</code>,
+<code>homepage</code></td>
+<td>no</td>
+<td>shown in the app</td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>no</td>
+<td><code>"nightly"</code>: still in development. Library &gt; Available
+lists it only while Nightly mods is on, and
+<code>FruityMods install</code> needs <code>--nightly</code>; installed
+by any route, it is marked Nightly and loads and updates like any other
+mod. Without the field the mod is released. The release's
+<code>catalog.json</code> carries it.</td>
+</tr>
+<tr>
+<td><code>platform</code></td>
+<td>no</td>
+<td>the oldest platform version it runs on, <code>"0.1.0"</code></td>
+</tr>
+<tr>
+<td><code>internal_abi</code></td>
+<td>no</td>
+<td>first-party mods only, stamped by the monorepo's build; must equal
+the platform's</td>
+</tr>
+<tr>
+<td><code>fl_builds</code></td>
+<td>no; required with <code>raw</code></td>
+<td>the FL builds it runs on; another build refuses it</td>
+</tr>
+<tr>
+<td><code>capabilities</code></td>
+<td>no</td>
+<td>services it uses: <code>undo</code>, <code>track_menu</code>,
+<code>mixer_events</code>, <code>clip_events</code>, <code>raw</code>,
+<code>paint</code></td>
+</tr>
+<tr>
+<td><code>depends</code></td>
+<td>no</td>
+<td>ids of mods that must be loaded first</td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td>no</td>
+<td>load rank after dependencies, default 100 (lower loads first; ties
+by id)</td>
+</tr>
+<tr>
+<td><code>library</code></td>
+<td>no</td>
+<td>the dylib's file name, default <code>&lt;id&gt;.dylib</code></td>
+</tr>
+<tr>
+<td><code>objc_prefix</code></td>
+<td>when the dylib defines Objective-C classes</td>
+<td>every class name starts with it</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td>no</td>
+<td>the mod's settings page and defaults, rows below</td>
+</tr>
+</tbody>
+</table>
+<h2 id="settings-rows">Settings rows</h2>
+<p><code>settings</code> is an array; each row an object. The page shows
+the rows in order.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>the setting's key, <code>&lt;id&gt;.&lt;name&gt;</code>; for
+<code>shortcut</code> rows
+<code>shortcuts/&lt;id&gt;.&lt;command&gt;</code>; none for
+<code>section</code></td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td>the row's text</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>bool</code>, <code>text</code>, <code>color</code>
+(<code>"#RRGGBB"</code>), <code>choice</code>, <code>shortcut</code>,
+<code>section</code> (a heading), <code>action</code> (a button),
+<code>hidden</code> (a default without a row)</td>
+</tr>
+<tr>
+<td><code>default</code></td>
+<td>the value while the user has set none, or set one of the wrong
+type</td>
+</tr>
+<tr>
+<td><code>help</code></td>
+<td>one or two sentences under the row</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td><code>choice</code> only: <code>[[value, label], …]</code>;
+<code>value</code> is the stored JSON value</td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td><code>action</code> only: the command the button runs
+(<code>&lt;name&gt;</code> of this mod)</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td><code>action</code> only: the button's text</td>
+</tr>
+</tbody>
+</table>
+<p>Values live in one <code>settings.json</code> shared by FL and the
+Fruity Mods app; a key no mod declares is kept as it is.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/sdk/docs/manifest.md">sdk/docs/manifest.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

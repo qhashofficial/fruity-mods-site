@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mods · Fruity Mods</title>
+<meta name="description" content="The mods in the Fruity Mods app's Library, with screenshots: ARA2 Support, Radial Tools, Splice Browser and, on the nightly channel, Sync Workflow.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="./" aria-current="page">Mods</a><a href="../docs/">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<!-- The descriptions are the repository's README and guides, word for word or close to it.
+     Pictures: img/<name>.webp is made from <name>.png in the repository by tools/sync-docs.py. -->
+<main>
+  <div class="row top">
+    <div>
+      <h1>Mods</h1>
+      <p class="tagline">In the app's Library you turn mods on and off, install, update and remove them, and change their settings.</p>
+      <p class="note">A switch applies the next time FL starts.</p>
+    </div>
+    <figure>
+      <img src="../img/app-library.webp?v=2" width="1400" height="916" alt="The Library in the Fruity Mods app: Sync Workflow marked Nightly, ARA2 Support, Radial Tools and Splice Browser, each with an Install button">
+      <figcaption>Mods in the app's Library</figcaption>
+    </figure>
+  </div>
+
+  <section class="row" id="ara">
+    <div>
+      <h2>ARA2 Support</h2>
+      <p><a href="../docs/ara.html">Read the guide</a></p>
+    </div>
+    <div>
+      <p>ARA2 Support lets ARA2 plug-ins such as Melodyne edit FL's audio clips where they lie in the Playlist, the way other DAWs host them. FL has no ARA support of its own; with this mod the plug-in reads the clips themselves, with their positions in the song.</p>
+      <ul>
+        <li>Melodyne and other ARA2 plug-ins (VST3 or Audio Unit) edit audio clips in place: <strong>Edit with Melodyne</strong> in a track's menu.</li>
+        <li>The plug-in edits every audio clip that plays through its mixer track. It works on its own, with or without Sync Workflow.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="row" id="radial-tools">
+    <div>
+      <h2>Radial Tools</h2>
+      <p><a href="../docs/radial-tools.html">Read the guide</a></p>
+    </div>
+    <div>
+      <p>Radial Tools puts FL's tools on a ring at the pointer, in the Playlist and in the Piano roll, so you switch tools without going to the toolbar.</p>
+      <ul>
+        <li>Control + middle mouse button over the Playlist or the Piano roll opens a ring of that editor's tools at the pointer, one wedge per tool, in your FL theme's colors.</li>
+        <li>Move toward a tool and let go to pick it; a tap keeps the ring open for a click.</li>
+      </ul>
+      <div class="shots">
+        <figure><a href="img/radial-tools.webp"><img src="img/radial-tools.webp" width="300" height="300" loading="lazy" decoding="async" alt="The Playlist's ring, Delete highlighted, Paint the current tool"></a><figcaption>The Playlist's ring</figcaption></figure>
+        <figure><a href="img/radial-tools-piano-roll.webp"><img src="img/radial-tools-piano-roll.webp" width="300" height="300" loading="lazy" decoding="async" alt="The Piano roll's ring, Slice highlighted, Draw the current tool"></a><figcaption>The Piano roll's ring</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" id="splice">
+    <div>
+      <h2>Splice Browser</h2>
+      <p><a href="../docs/splice.html">Read the guide</a></p>
+    </div>
+    <div>
+      <p>Splice Browser puts a SPLICE tab in FL's Browser, after FL's own tabs and yours. The tab shows Splice's own <strong>Splice Sounds</strong> plug-in where the Browser's content goes: sign in once, then search, preview and drag samples into FL as you would drag files from the Finder.</p>
+      <ul>
+        <li>Control + S opens it and goes back.</li>
+        <li>It fills the Browser and follows its size; previews play through FL's mixer, in time with FL.</li>
+        <li>Search with Sound: the mod runs Splice's own Listener plug-in for one capture of FL's master, nothing in the project.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="row">
+    <h2>In development</h2>
+    <div>
+      <p>On the nightly channel: turn on <strong>Settings → Nightly mods</strong> in the app, then install from <strong>Library &gt; Available</strong>. A nightly mod is still in development, so it can change or break with any update.</p>
+    </div>
+  </section>
+
+  <section class="row" id="sync-workflow">
+    <div>
+      <h2>Sync Workflow</h2>
+      <p class="note">Nightly</p>
+      <p><a href="../docs/sync-workflow.html">Read the guide</a></p>
+    </div>
+    <div>
+      <p>Sync Workflow keeps FL's Playlist and mixer in step: each Playlist track plays through its own mixer track, in the same order (track N on mixer track N until you add an unsync track). On top of that it adds channel groups, knobs and meters on the track headers, the chain panel and track moves by drag.</p>
+      <div class="shots">
+        <figure><a href="img/hero.webp"><img src="img/hero.webp" width="780" height="670" loading="lazy" decoding="async" alt="The Playlist with Sync Workflow: a channel group, knobs on the track headers and the chain panel"></a><figcaption>The Playlist with Sync Workflow</figcaption></figure>
+      </div>
+
+      <h3>Channel groups</h3>
+      <p><strong>Create channel group</strong> (Control + G): the selected tracks go under a group track whose mixer track they send into, in the group's color, with separators around it in the mixer.</p>
+      <div class="shots">
+        <figure><a href="img/mixer-channel-group.webp"><img src="img/mixer-channel-group.webp" width="545" height="500" loading="lazy" decoding="async" alt="A channel group in FL's mixer"></a><figcaption>A channel group in FL's mixer</figcaption></figure>
+      </div>
+
+      <h3>Track headers and the chain panel</h3>
+      <p>Volume, pan and stereo knobs and a level meter on every track header, and the <strong>chain panel</strong>: the selected track's effects under the Playlist's pattern list.</p>
+      <div class="shots">
+        <figure><a href="img/track-headers.webp"><img src="img/track-headers.webp" width="325" height="575" loading="lazy" decoding="async" alt="Knobs on the track headers"></a><figcaption>Knobs on the track headers</figcaption></figure>
+        <figure><a href="img/chain-panel.webp"><img src="img/chain-panel.webp" width="280" height="534" loading="lazy" decoding="async" alt="The chain panel"></a><figcaption>The chain panel</figcaption></figure>
+      </div>
+
+      <h3>Instruments on tracks</h3>
+      <p>A <strong>+</strong> on every track header adds an instrument to that track: FL's instrument track on the track's own mixer track, inside its group, in the track's color. Its list has your last used instruments and copies of the project's own.</p>
+      <div class="shots">
+        <figure><a href="img/add-instrument.webp"><img src="img/add-instrument.webp" width="372" height="300" loading="lazy" decoding="async" alt="The + on the track headers, with two instruments added in an empty project"></a><figcaption>The + on the track headers</figcaption></figure>
+        <figure><a href="img/add-instrument-menu.webp"><img src="img/add-instrument-menu.webp" width="265" height="165" loading="lazy" decoding="async" alt="FL's instrument list for a track, Last used and Copy with preset on top"></a><figcaption>Last used and Copy with preset</figcaption></figure>
+      </div>
+
+      <h3>Sync patterns</h3>
+      <p>An instrument added to a track gets a pattern of its own (⇄ on its clip) whose instrument follows the clip from track to track; Control + Option on the Playlist puts a new instrument or pattern where you let go.</p>
+      <div class="shots">
+        <figure><a href="img/sync-patterns.webp"><img src="img/sync-patterns.webp" width="447" height="200" loading="lazy" decoding="async" alt="Two instruments' sync patterns with the ⇄ on their clips, and a Control + Option ghost on track 3"></a><figcaption>Sync patterns with the ⇄ on their clips</figcaption></figure>
+        <figure><a href="img/sync-pattern-rack.webp"><img src="img/sync-pattern-rack.webp" width="325" height="28" loading="lazy" decoding="async" alt="The ⇄ in the Channel rack's top bar"></a><figcaption>The ⇄ in the Channel rack's top bar</figcaption></figure>
+      </div>
+
+      <h3>Moving tracks</h3>
+      <p>Drag a track header to move the track with its mixer track. <strong>Add sync track</strong> in a track's menu adds a track and its mixer track right below.</p>
+      <div class="shots">
+        <figure><a href="img/track-drag.webp"><img src="img/track-drag.webp" width="250" height="340" loading="lazy" decoding="async" alt="A track being dragged: the line shows where it lands"></a><figcaption>The line shows where the track lands</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="row" id="in-fl">
+    <div>
+      <h2>In FL</h2>
+      <p><a href="../docs/">Getting started</a></p>
+    </div>
+    <div>
+      <p>The Mods menu has one section per mod, then <strong>Settings…</strong> (Control + comma), <strong>Open Fruity Mods</strong> and the version.</p>
+      <div class="shots">
+        <figure><a href="img/mods-menu.webp"><img src="img/mods-menu.webp" width="256" height="307" loading="lazy" decoding="async" alt="The Mods menu"></a><figcaption>The Mods menu</figcaption></figure>
+      </div>
+      <p><strong>Mods &gt; Settings…</strong> opens the same settings the app shows: one page for Fruity Mods itself and one per mod. A change applies at once, in FL and in the app.</p>
+      <div class="shots">
+        <figure><a href="img/settings-window.webp"><img src="img/settings-window.webp" width="660" height="785" loading="lazy" decoding="async" alt="The settings window in FL"></a><figcaption>The settings window in FL</figcaption></figure>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="row">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backups · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html" aria-current="page">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="backups-and-recovery">Backups and recovery</h1>
+<p>Before FL with mods opens a project, Fruity Mods copies the file. If
+a session goes wrong, you take an earlier copy back from the app.</p>
+<h2 id="what-gets-backed-up">What gets backed up</h2>
+<ul>
+<li>Projects you open from the Fruity Mods app: <strong>Open with
+mods</strong> on the Launch or Projects screen, or
+<code>FruityMods launch &lt;project&gt;</code>. That includes opening
+one into an FL with mods that already runs.</li>
+<li>Projects you open inside FL with mods: <strong>File &gt;
+Open</strong>, FL's recent projects, <strong>Open</strong> in FL's
+Browser, a <code>.flp</code> dropped on FL, or a double-click in the
+Finder while FL with mods runs.</li>
+<li>Not backed up: a new project, a template, FL's own demo
+projects.</li>
+<li>A project unchanged since its newest backup (same size and date)
+isn't copied again.</li>
+</ul>
+<p>The copy is made before FL reads the file, even when you then answer
+<strong>Cancel</strong> to FL's question about unsaved changes.</p>
+<p>A failed copy never stops the project from opening. FL shows a note
+near the mouse, and the log says why.</p>
+<h2 id="where-backups-go">Where backups go</h2>
+<pre><code>~/Library/Application Support/Fruity Mods/Project Backups/&lt;project name&gt; &lt;8 characters&gt;/&lt;date and time&gt;.flp</code></pre>
+<p>Each project has its own folder; the 8 characters tell apart two
+projects with the same name. Nothing lands in your project folders or in
+iCloud. <strong>Settings &gt; Backups folder &gt; Show in
+Finder</strong> opens it.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Back up projects when they are opened</td>
+<td>on</td>
+<td>Turns backups on or off.</td>
+</tr>
+<tr>
+<td>Backups kept per project</td>
+<td>10</td>
+<td>5, 10, 25, 50 or All. When a project has more, the oldest go.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="restore-a-backup">Restore a backup</h2>
+<ol type="1">
+<li>Open <strong>Projects</strong> in the app.</li>
+<li>Click <strong>⋯</strong> on the project's row and pick a backup by
+its date.</li>
+<li>Click <strong>Restore as a copy…</strong> and choose where to save
+it.</li>
+</ol>
+<p>The app writes a new file where you point it. It never overwrites
+your project.</p>
+<p>You can also copy a <code>.flp</code> out of the backups folder in
+Finder: each one is a plain FL project.</p>
+<h2 id="mods-and-your-projects">Mods and your projects</h2>
+<p>A project you save with mods is a plain FL project: plain FL opens
+it. What Sync Workflow did (routing, names, colors, groups) is FL's own
+data, so it stays. The knobs and the chain panel only show FL's own
+values.</p>
+<h2 id="uninstall-keeps-backups">Uninstall keeps backups</h2>
+<p><code>uninstall.sh</code> leaves <code>Project Backups</code> in
+place. Only <code>uninstall.sh --purge</code> removes it.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/backups.md">docs/guide/backups.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

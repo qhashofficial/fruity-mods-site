@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARA2 Support · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html" aria-current="page">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="ara2-support">ARA2 Support</h1>
+<p>ARA2 Support lets ARA2 plug-ins such as Melodyne edit FL's audio
+clips where they lie in the Playlist, the way other DAWs host them. FL
+has no ARA support of its own; with this mod the plug-in reads the clips
+themselves, with their positions in the song.</p>
+<p>ARA2 Support works on its own. Sync Workflow isn't needed.</p>
+<h2 id="start-editing">Start editing</h2>
+<ol type="1">
+<li>Right-click a track's name in the Playlist.</li>
+<li>Pick <strong>Edit with Melodyne</strong> (or the name of another ARA
+plug-in you own; up to six show).</li>
+<li>The mod puts the plug-in on the mixer track that this track's audio
+clips play through. The hint says which tracks it took, for example
+"Melodyne edits the audio clips of tracks 3 and 5".</li>
+</ol>
+<p>A track without audio clips gets a free mixer track. Clips you add to
+it later join the plug-in.</p>
+<p>You can also insert an ARA plug-in into a mixer slot yourself, the
+usual FL way, and the mod binds it too: the VST3 or the Audio Unit, from
+FL's plugin picker, the Browser or the slot's menu.</p>
+<h2 id="which-clips-a-plug-in-edits">Which clips a plug-in edits</h2>
+<p>A plug-in edits every audio clip that plays through its mixer track,
+at its place in the Playlist.</p>
+<ul>
+<li><strong>Without Sync Workflow</strong> (or with Sync mode off): the
+clips whose channel sends to that mixer track, on whatever Playlist
+tracks they lie. These are the same clips you hear through the
+plug-in.</li>
+<li><strong>With Sync mode on</strong>: the clips on Playlist track N,
+for a plug-in on mixer track N.</li>
+</ul>
+<p>Each Playlist track with such clips becomes one track inside the
+plug-in, named like the Playlist track. FL keeps playing a clip itself
+when it pitches or stretches it, or when two clips overlap on one
+track.</p>
+<h2 id="while-you-work">While you work</h2>
+<ul>
+<li>Move, trim, mute or delete a clip in FL and the plug-in follows. A
+clip you drag moves inside the plug-in while you still hold the
+button.</li>
+<li>Play, stop and position in the plug-in's window drive FL's
+transport.</li>
+<li>Selecting clips in FL selects them in the plug-in.</li>
+<li>With two ARA plug-ins on one mixer track, the first edits the clips;
+the second processes the audio as a plain effect.</li>
+</ul>
+<h2 id="saving">Saving</h2>
+<p>Your edits go into the FL project when you save it, inside the
+plug-in's state. Open the project in FL with mods to hear them
+again.</p>
+<p><strong>Use its plug-in with ARA</strong> shows in a track's menu
+when its mixer track holds an ARA plug-in the mod hasn't bound, for
+example in a project from before you installed the mod. It binds that
+plug-in. Edits you made in it without ARA aren't used.</p>
+<h2 id="settings">Settings</h2>
+<p><strong>Format for Edit with</strong> (Mods &gt; Settings…, ARA2
+Support): the plug-in <strong>Edit with</strong> puts on a track when an
+ARA plug-in is installed both as a VST3 and as an Audio Unit. VST3
+unless you change it; either edits the same way. Everything else has no
+switch: every ARA plug-in binds, edits are saved with the project, and
+the plug-in uses FL's transport and selection.</p>
+<h2 id="not-checked-yet">Not checked yet</h2>
+<p>Checked in a test FL with ARA's test plug-in and with Melodyne 5.4.2
+(clips joining, leaving and moving between tracks, also while FL plays),
+and with Melodyne 5.4.2's Audio Unit beside its VST3 in one project
+(both bound and playing, clips joining while FL plays, a clip dragged
+while FL plays). Not checked yet: saving and reopening a project with
+edits, FL's undo of a deleted ARA plug-in, Melodyne with Sync mode on,
+and Melodyne's window following a clip while you drag it.</p>
+<h2 id="plug-ins">Plug-ins</h2>
+<p>Any ARA2 plug-in FL hosts in its own process, as a VST3 or as an
+Audio Unit: both formats bind and do the same. A plug-in you bridged in
+FL (run outside FL's process) stays a plain plug-in, and so does an
+Audio Unit v3 (ARA2 reaches Audio Units v2; no ARA plug-in ships as a v3
+today). Melodyne 5 is the one tested most.</p>
+<p><strong>Edit with</strong> lists the ARA plug-ins in FL's plug-in
+database, found without loading them (an Audio Unit by its system's
+"ARA" tag), and inserts the format the setting under Settings names when
+a plug-in is installed as both and both are ARA plug-ins. A project can
+hold both, on different mixer tracks.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/ara.md">docs/guide/ara.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

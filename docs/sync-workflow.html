@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sync Workflow · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html" aria-current="page">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="sync-workflow">Sync Workflow</h1>
+<p>Sync Workflow keeps FL's Playlist and mixer in step: each Playlist
+track plays through its own mixer track, in the same order (track N on
+mixer track N until you add an unsync track). On top of that it adds
+channel groups, knobs and meters on the track headers, the chain panel
+and track moves by drag.</p>
+<p>Sync Workflow is a <strong>nightly</strong> mod: still in
+development, so it can change or break with any update. To install it,
+turn on <strong>Nightly mods</strong> in the app's Settings (under
+Updates), then install it from <strong>Library &gt;
+Available</strong>.</p>
+<p><img src="images/hero.png"
+alt="Sync Workflow in the Playlist" /></p>
+<h2 id="sync-mode">Sync mode</h2>
+<p>With Sync mode on (the default):</p>
+<ul>
+<li><strong>Track N plays on mixer track N.</strong> An audio clip plays
+through its track's mixer track, and so does the instrument of an
+instrument track or of a <a href="#sync-patterns">sync pattern</a> on
+the track. Other patterns (a drum kit, a pattern you routed yourself)
+keep the routing you gave them.</li>
+<li><strong>Names and colors follow.</strong> Rename or recolor a track
+and its mixer track follows, and the other way round.</li>
+<li><strong>Selection follows.</strong> Click a track header and its
+mixer track becomes FL's current one, so the plug-in picker and the
+mixer's slots act on it. Select a mixer track and its Playlist track
+gets selected.</li>
+<li><strong>Inserts and deletes follow.</strong> Insert or delete a
+Playlist track and the mixer tracks below shift with it. Insert a mixer
+track between used ones and an empty Playlist track appears at the same
+place.</li>
+<li><strong>One undo step.</strong> Each action, with everything Sync
+does for it, is one step in FL's history.</li>
+</ul>
+<h2 id="sync-and-unsync-tracks">Sync and unsync tracks</h2>
+<p>A track is <strong>sync</strong> (the default) or
+<strong>unsync</strong>. Sync tracks take mixer tracks 1, 2, 3 … in
+Playlist order. An unsync track is a plain FL track with no mixer track
+of its own: its clips play wherever FL routes them, and every track
+below it keeps its mixer track. A small grey ring in its header's right
+strip, where a sync track shows its meter, marks it.</p>
+<ul>
+<li><strong>Add sync track</strong> and <strong>Add unsync
+track</strong> in a track's menu add an empty track right below that
+track. Added below a group's track (or the group track), it joins the
+group. A sync track gets its mixer track at its place; an unsync track
+changes nothing in the mixer.</li>
+<li><strong>Make unsync</strong> (on a sync track) deletes its mixer
+track: refused while that mixer track has effects or other tracks send
+into it. <strong>Make sync</strong> (on an unsync track) gives it a
+mixer track at its place. Each shows only where it applies. Group tracks
+stay sync, and FL's audio and instrument tracks keep the mixer track FL
+links them to.</li>
+<li>Moves, FL's inserts and deletes, groups and undo keep the pairs:
+moving a track past an unsync one moves no mixer track.</li>
+<li>The mark is saved with the project, in FL's own track data, and
+comes back when you open it.</li>
+</ul>
+<p>Sync refuses a change that would break the pairing, and the hint bar
+says why: deleting a mixer track whose Playlist track still holds clips,
+or deleting a track whose mixer track other tracks still send into.</p>
+<p>Turn Sync mode off (Control + Shift + A, or the <strong>Sync</strong>
+button on the chain panel) and FL behaves as plain FL. Your routing
+stays as it is.</p>
+<h2 id="channel-groups">Channel groups</h2>
+<p><img src="images/mixer-channel-group.png"
+alt="A channel group in FL&#39;s mixer" /></p>
+<ul>
+<li><strong>Create channel group</strong> (Control + G, the Mods menu or
+a track's menu): the selected tracks go under a new group track at the
+first one's place. The group gets its own mixer track, and the tracks'
+mixer tracks send into it instead of Master.</li>
+<li>The tracks take the group's color, and FL's mixer gets a separator
+before and after the group.</li>
+<li><strong>Recolor a group</strong> (its track's color, or its mixer
+track's in the mixer): its tracks take the new color with it. A track
+you colored yourself keeps its color.</li>
+<li><strong>Move a track in or out.</strong> Drop a track inside a group
+and it joins: its mixer track sends into the group and both take the
+group's color. Drop it outside and it goes back to Master, and its track
+and mixer track lose the group's color: an instrument track gets its
+channel's color back, any other track FL's plain color. FL's own
+<strong>Group with above track</strong>, <strong>Ungroup</strong>,
+<strong>Move up/down</strong>, Shift + wheel and moving its mixer track
+left or right do the same.</li>
+<li><strong>Ungroup channels</strong> (Control + Shift + G): the tracks
+go back to Master and lose the group's color and separators. The group
+track and its mixer track go too, unless they still hold clips or
+effects; a group mixer track that stays goes back in order in the
+mixer.</li>
+</ul>
+<h2 id="instruments-on-tracks">Instruments on tracks</h2>
+<p><img src="images/add-instrument.png"
+alt="The + on the track headers, with two instruments added in an empty project" /></p>
+<p>Every track header tall enough for two lines (FL's default height and
+up) has a <strong>+</strong> in its top-right corner. Click it and FL's
+instrument list opens for that track, with two sections above FL's own:
+<strong>Last used</strong>, the instruments you added last, and
+<strong>Copy with preset</strong>, the instruments already in the
+project: a copy is a second channel with the same plug-in and sound, for
+layering. FL's own <strong>Add audio track</strong> in that list makes
+this track an audio track on its own mixer track.</p>
+<img src="images/add-instrument-menu.png" width="265" alt="FL's instrument list for a track, Last used and Copy with preset on top">
+
+<p>What you pick lands on that track:</p>
+<ul>
+<li>The track becomes FL's instrument track (FL's icon left of its name)
+and plays on the track's own mixer track. In a group it stays in the
+group, and its mixer track keeps sending into the group's.</li>
+<li>A one-bar pattern of the instrument lies on the track, where FL puts
+the clip of a new instrument.</li>
+<li>A named track keeps its name and a colored one its color. Otherwise
+the track takes the instrument's name and a color: in a group a shade of
+the group's color, outside one the next color of a palette. The channel,
+its pattern and the clip take the track's color; no other track
+changes.</li>
+<li>On a track that already plays something (an instrument, clips,
+audio), a group track or an unsync track, the instrument goes onto a new
+track right below it, in the same group (a setting refuses it
+instead).</li>
+<li>It is one undo step.</li>
+</ul>
+<p>The same happens with <strong>Add instrument…</strong> in a track's
+menu, a generator dragged from FL's Browser onto a track (several at
+once: one per track, from that track down), FL's own + above the
+Playlist (FL picks the track) and Track mode &gt; Instrument track.</p>
+<p><strong>F8</strong> (FL's plug-in picker) works on the selected track
+while the Playlist has the keyboard: a generator you pick lands on that
+track as above, and an effect goes into the track's mixer track. Opened
+from the Channel rack or the mixer, the picker is FL's as always.</p>
+<h2 id="sync-patterns">Sync patterns</h2>
+<p><img src="images/sync-patterns.png"
+alt="Two instruments&#39; sync patterns with the ⇄ on their clips, and a Control + Option ghost on track 3" /></p>
+<p>A pattern is a <strong>sync pattern</strong> or a plain FL pattern.
+The instrument of a sync pattern plays on the mixer track of the track
+its clip lies on (the topmost one when its clips lie on several tracks)
+and follows the clip when you move it to another track, which then takes
+the instrument's name when it has none and a color when it has FL's
+default one. A plain pattern moves nothing: its instruments play where
+you send them.</p>
+<ul>
+<li><p>The patterns Fruity Mods makes are sync patterns: the pattern of
+an instrument added to a track (above) and the new patterns of Control +
+Option (below). The patterns FL makes (in the Channel rack, with a
+recording, by Split by channel) start plain.</p></li>
+<li><p>The <strong>⇄</strong> in the Channel rack's top bar shows
+whether the current pattern is a sync pattern (dim when it isn't). Click
+it to switch, as one undo step; <strong>Sync pattern</strong> in the
+Mods menu does the same.</p>
+<img src="images/sync-pattern-rack.png" width="325" alt="The ⇄ in the Channel rack's top bar">
+</li>
+<li><p>Switched on, the pattern's instrument goes to its track's mixer
+track in the same step. An unnamed track takes the instrument's name, a
+track in FL's default color a color as above, and the pattern that color
+when it has none of its own. A pattern with several instruments (a drum
+kit), or with none yet, can't be switched on. Switched off, nothing
+moves; from then on its instrument stays where it is.</p></li>
+<li><p>A sync pattern keeps one instrument: a step or a Piano roll note
+of another channel is refused, with a hint. If another instrument gets
+in another way (a paste, a MIDI file, a recording, a script), the
+pattern leaves sync mode, with a hint.</p></li>
+<li><p>The clips of sync patterns show the ⇄ at the right end of their
+title, when the clip is wide enough.</p></li>
+<li><p>The sync patterns are saved in the project and come back when you
+open it. A project saved before sync patterns existed opens with every
+pattern Sync was routing switched on, so it plays as before (a setting
+opens such projects with plain patterns instead). FL without Fruity Mods
+opens the project as usual and forgets its sync patterns at its next
+save.</p></li>
+</ul>
+<p><strong>Control + Option.</strong> Hold Control and Option over the
+Playlist: a ghost block one beat long sits at the beat under the mouse
+and follows it; the mouse wheel makes it a beat longer or shorter (FL's
+zoom waits while you hold the keys). Let go:</p>
+<ul>
+<li>over an empty track, FL's instrument list opens for it, and what you
+pick lands there with its clip at the ghost;</li>
+<li>over an instrument track, a new empty sync pattern of its instrument
+lies at the ghost;</li>
+<li>over any other track, nothing changes and a hint says so.</li>
+</ul>
+<p>Escape, Shift or Command added to the two keys, or the mouse leaving
+the grid drops the ghost.</p>
+<h2 id="duplicate-copy-and-paste-a-track">Duplicate, copy and paste a
+track</h2>
+<p>A right-click on a track's <strong>+</strong> opens a short menu:
+<strong>Add sync track</strong>, <strong>Add unsync track</strong>,
+<strong>Duplicate track with clips</strong> and <strong>Duplicate track
+(empty)</strong>. The last two are in the track's own menu too.</p>
+<ul>
+<li><strong>Duplicate track with clips</strong> puts a copy of the track
+right below it, in the same group: an instrument track with a copy of
+its channel (plug-in and sound included), its patterns copied and linked
+to the copy; a track's clips, its mixer track's effects, fader, pan,
+stereo separation and sends. The copy gets its own mixer track at its
+place; every track below keeps its own. <strong>Duplicate track
+(empty)</strong> does the same without clips and patterns.</li>
+<li>On a group track it duplicates the whole group with its tracks, as a
+new group right below it.</li>
+<li>An unsync track's copy is unsync too: the mixer doesn't change.</li>
+<li>An audio track (or a group holding one) isn't duplicated yet: FL's
+own copy of an audio track takes a mixer track of FL's choosing, often
+another track's. Duplicate refuses it with a hint.</li>
+<li><strong>Control + C</strong> copies the selected track (with clips),
+<strong>Control + Shift + C</strong> without clips; <strong>Control +
+V</strong> pastes it right below the selected track, in that track's
+group. Command + C and Command + V stay FL's (clips, notes).</li>
+<li>Each is one undo step. FL asks before it copies more than four
+tracks at once (a group with four or more tracks): that question is FL's
+own, and No leaves everything as it was.</li>
+</ul>
+<h2 id="track-headers">Track headers</h2>
+<p><img src="images/track-headers.png"
+alt="Knobs on the track headers" /></p>
+<p>Every track with its own mixer track shows three knobs:
+<strong>volume</strong>, <strong>pan</strong> and <strong>stereo
+separation</strong>. They are the mixer track's own controls.</p>
+<table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drag up or down</td>
+<td>changes the value; one undo step per drag</td>
+</tr>
+<tr>
+<td>Command + drag</td>
+<td>fine steps</td>
+</tr>
+<tr>
+<td>Double-click, or Option + click</td>
+<td>back to the default</td>
+</tr>
+<tr>
+<td>Right-click</td>
+<td>FL's own knob menu (automation clip, link to controller…)</td>
+</tr>
+</tbody>
+</table>
+<p>At the right edge of each header, the <strong>track meter</strong>
+shows the mixer track's level with FL's mixer colors, peak hold and a
+clip mark. Click the clip mark to clear it; other clicks on that strip
+stay FL's.</p>
+<h2 id="chain-panel">Chain panel</h2>
+<img src="images/chain-panel.png" width="280" alt="The chain panel">
+
+<p>The chain panel sits under the Playlist's pattern list and shows the
+effects of the selected track's mixer track, as FL's mixer shows them.
+Master's effects stay at the bottom. Its slots are FL's mixer slots:
+everything below does what the same gesture does in FL's mixer, with
+FL's own menus, dialogs and history entries. Each gesture is one undo
+step, also where FL makes several entries for it (a solo, a drop of
+several effects).</p>
+<table>
+<thead>
+<tr>
+<th>On a slot</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Click on an effect</td>
+<td>shows or hides its editor (on the release, as FL)</td>
+</tr>
+<tr>
+<td>Click on an empty slot</td>
+<td>FL's plug-in list for that slot (setting <strong>Click on an empty
+slot</strong>: FL's plug-in picker)</td>
+</tr>
+<tr>
+<td>Shift + click, or middle click, on an effect</td>
+<td>FL's dialog to rename it, change its color and icon</td>
+</tr>
+<tr>
+<td>Right-click</td>
+<td>as FL's mixer: FL's plug-in picker on an empty slot, an effect's
+editor (setting <strong>Right-click on a slot</strong>: FL's slot
+menu)</td>
+</tr>
+<tr>
+<td>Middle click on an empty slot</td>
+<td>FL's menu of more plug-ins</td>
+</tr>
+<tr>
+<td>Arrow left of the name</td>
+<td>FL's slot menu (replace, delete, presets, move up or down, view
+editor, rename…); right-click: the picker</td>
+</tr>
+<tr>
+<td>Drag an effect up or down</td>
+<td>moves it to another slot: a line shows where it lands; Esc
+cancels</td>
+</tr>
+<tr>
+<td>Shift + mouse wheel over a slot</td>
+<td>swaps it with the slot above or below (an empty one too), as FL's
+mixer</td>
+</tr>
+<tr>
+<td>Drop effects from FL's Browser on a slot</td>
+<td>loads the first there (over an effect: replaces it), the others into
+the next empty slots; on the <strong>+</strong>: the first free slot, a
+new one when none is</td>
+</tr>
+<tr>
+<td>Knob</td>
+<td>the slot's mix (dry/wet): drag, Shift or Command + drag for fine
+steps, wheel for a step, double, Option or middle click for 100 %,
+right-click for FL's menu of that knob</td>
+</tr>
+<tr>
+<td>Light</td>
+<td>turns the slot on or off (an empty slot too); Command + click solos
+it, Shift + click keeps it out of solo (FL's padlock), right-click for
+FL's menu of that light (Solo, Lock …)</td>
+</tr>
+<tr>
+<td><strong>+</strong> under the list</td>
+<td>FL's plug-in list for the next slot; Shift + click adds an empty
+slot, right-click opens the picker</td>
+</tr>
+<tr>
+<td>Clock</td>
+<td>FL's input latency menu</td>
+</tr>
+<tr>
+<td><strong>Sync</strong></td>
+<td>Sync mode on or off</td>
+</tr>
+<tr>
+<td>Arrow at the top right</td>
+<td>collapses the panel to its bar, or opens it</td>
+</tr>
+</tbody>
+</table>
+<p>A short panel shows whole rows with the <strong>+</strong> and Master
+right under them; the mouse wheel scrolls the rows and a thin mark at
+the right edge shows where you are. Master shows only its effects: a
+drag or Shift + wheel there orders them among the ones you see. Control
++ D shows or hides the panel. FL's keys for slots (1 to 0 switch slots)
+work in FL's mixer, not in the panel.</p>
+<h2 id="moving-tracks">Moving tracks</h2>
+<img src="images/track-drag.png" width="250" alt="A track being dragged: the line shows where it lands">
+
+<ul>
+<li>Press a track's name and drag up or down. A line shows where the
+track will land; let go to move it there. Its mixer track moves with it,
+effects and sends included.</li>
+<li>Esc cancels the drag, and so does letting go outside the header
+column. Near the top or bottom edge the list scrolls.</li>
+<li>A press with Command, Control, Shift or Option stays FL's: you still
+select several tracks that way.</li>
+<li>FL's own moves keep the pairs together too: <strong>Move
+up/down</strong> in a track's menu, Shift + mouse wheel on a header,
+moving a track left or right in the mixer.</li>
+<li><strong>Add sync track</strong> and <strong>Add unsync
+track</strong>: see Sync and unsync tracks above.</li>
+</ul>
+<h2 id="shortcuts">Shortcuts</h2>
+<table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Control + G</td>
+<td>Create channel group</td>
+</tr>
+<tr>
+<td>Control + Shift + G</td>
+<td>Ungroup channels</td>
+</tr>
+<tr>
+<td>Control + Shift + A</td>
+<td>Sync mode on or off</td>
+</tr>
+<tr>
+<td>Control + D</td>
+<td>Show or hide the chain panel</td>
+</tr>
+<tr>
+<td>Control + C</td>
+<td>Copy track (with clips)</td>
+</tr>
+<tr>
+<td>Control + Shift + C</td>
+<td>Copy track without clips</td>
+</tr>
+<tr>
+<td>Control + V</td>
+<td>Paste the copied track below the selected one</td>
+</tr>
+<tr>
+<td>Control + Option (hold)</td>
+<td>The ghost block on the Playlist (<a href="#sync-patterns">Sync
+patterns</a>)</td>
+</tr>
+<tr>
+<td>(none)</td>
+<td>Add sync track, Add unsync track, Make sync / unsync, Add
+instrument, Duplicate track with clips, Duplicate track (empty), Sync
+pattern (set them on the settings page)</td>
+</tr>
+<tr>
+<td>Control + ,</td>
+<td>Fruity Mods settings</td>
+</tr>
+</tbody>
+</table>
+<p>Change them on the settings page (<code>ctrl+&lt;key&gt;</code> or
+<code>ctrl+shift+&lt;key&gt;</code>). While FL takes text, FL keeps the
+keys.</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sync mode</td>
+<td>on</td>
+<td>Each sync track plays on its own mixer track, in Playlist order;
+unsync tracks have none.</td>
+</tr>
+<tr>
+<td>Chain panel</td>
+<td>on</td>
+<td>Shows the selected track's effects in the Playlist.</td>
+</tr>
+<tr>
+<td>Keep Master in the panel</td>
+<td>on</td>
+<td>Master's effects stay in sight under the panel's bar when it's
+collapsed.</td>
+</tr>
+<tr>
+<td>Click on an empty slot</td>
+<td>FL's plug-in list</td>
+<td>What a click on an empty slot of the panel opens: FL's plug-in list
+or FL's plug-in picker.</td>
+</tr>
+<tr>
+<td>Right-click on a slot</td>
+<td>As FL's mixer</td>
+<td>What a right-click on a slot does: what FL's mixer does, or FL's
+slot menu.</td>
+</tr>
+<tr>
+<td>Track knobs</td>
+<td>on</td>
+<td>Volume, pan and stereo separation on the track headers.</td>
+</tr>
+<tr>
+<td>Track meters</td>
+<td>on</td>
+<td>A level meter at the right edge of each header.</td>
+</tr>
+<tr>
+<td>Unsync track mark</td>
+<td>on</td>
+<td>A small ring in an unsync track's header, where a sync track shows
+its meter.</td>
+</tr>
+<tr>
+<td>Channel group name</td>
+<td><code>Group {n}</code></td>
+<td>The name of a new group; <code>{n}</code> becomes its track
+number.</td>
+</tr>
+<tr>
+<td>Bus color</td>
+<td>pink</td>
+<td>The color of a new group.</td>
+</tr>
+<tr>
+<td>Bus in the mixer</td>
+<td>In order</td>
+<td>Where a new group's mixer track goes: at its track's number, or
+docked left or right.</td>
+</tr>
+<tr>
+<td>New group color</td>
+<td>Rotate</td>
+<td>Each new group takes the next color of a fixed list, starting from
+the bus color; or always the bus color.</td>
+</tr>
+<tr>
+<td>Mixer separators around groups</td>
+<td>on</td>
+<td>FL's mixer separator before and after a new group's mixer
+tracks.</td>
+</tr>
+<tr>
+<td>Clear mixer separators</td>
+<td>button</td>
+<td>Removes every separator from FL's mixer, as one undo step.</td>
+</tr>
+<tr>
+<td>Group colors</td>
+<td>Children take the group's color</td>
+<td>What a group's tracks take from its color: all of it, only when they
+have none, or nothing.</td>
+</tr>
+<tr>
+<td>Add instrument button</td>
+<td>on</td>
+<td>The + in the top-right corner of each track header.</td>
+</tr>
+<tr>
+<td>FL's instrument tracks the Sync way</td>
+<td>on</td>
+<td>FL's own +, a generator dropped on a track and Track mode &gt;
+Instrument track put the instrument on its track's own mixer track, in
+its group, in the track's color.</td>
+</tr>
+<tr>
+<td>Plugin picker on a track</td>
+<td>on</td>
+<td>F8 with a track selected in the Playlist: a generator goes onto that
+track, an effect into its mixer track.</td>
+</tr>
+<tr>
+<td>New instrument color</td>
+<td>Rotate a palette</td>
+<td>The color a track takes with a new instrument when it has none of
+its own: a palette's next color (a group's shade in a group), or FL's
+own.</td>
+</tr>
+<tr>
+<td>Open the instrument after adding it</td>
+<td>on</td>
+<td>The plug-in's window opens when an instrument lands on a track.</td>
+</tr>
+<tr>
+<td>Last used instruments in the + menu</td>
+<td>5</td>
+<td>How many of the instruments you added last the menu shows on top
+(off, 3, 5, 8).</td>
+</tr>
+<tr>
+<td>Copy with preset in the + menu</td>
+<td>on</td>
+<td>The menu's section with copies of the project's instruments.</td>
+</tr>
+<tr>
+<td>An instrument for a track that already plays something</td>
+<td>a new track below</td>
+<td>A new track right below it, in its group; or refused, so you pick an
+empty track.</td>
+</tr>
+<tr>
+<td>Sync pattern icons</td>
+<td>on</td>
+<td>The ⇄ in the Channel rack's bar (click: switch the current pattern)
+and on the clips of sync patterns.</td>
+</tr>
+<tr>
+<td>One instrument per sync pattern</td>
+<td>on</td>
+<td>Another channel's step or note in a sync pattern is refused; a
+pattern that gets one anyway leaves sync mode.</td>
+</tr>
+<tr>
+<td>Control + Option on the Playlist</td>
+<td>on</td>
+<td>The ghost block, and an instrument or a new sync pattern where you
+let go.</td>
+</tr>
+<tr>
+<td>Save sync patterns in the project</td>
+<td>on</td>
+<td>Which patterns are sync patterns goes into the project file when FL
+saves it.</td>
+</tr>
+<tr>
+<td>Projects saved before sync patterns</td>
+<td>keep their routing</td>
+<td>The patterns Sync routed become sync patterns; or the project opens
+with plain patterns.</td>
+</tr>
+<tr>
+<td>Mixer tracks in a new project</td>
+<td>50</td>
+<td>A new project (File &gt; New, a template) starts with this many
+mixer tracks; opened projects keep theirs.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Copy with preset, and Duplicate of an instrument or audio track or
+of a mixer track with effects, copy with FL's own channel and mixer
+state copy, which FL's trial version answers by asking to register: they
+need a registered FL.</li>
+<li>Renaming is two-way at any time. Colors cross only when you recolor
+with FL's own color dialog or random color.</li>
+<li>Moving tracks while FL plays hasn't been tested yet.</li>
+<li>Saving a project with unsync tracks or sync patterns and opening it
+again is checked only with project files written outside FL (the test FL
+can't save); confirm it once in your FL.</li>
+<li>Sync and unsync are per arrangement, as the rest of Sync: the marks
+of the arrangement you work in.</li>
+<li>FL's History window lists the routing changes of one step as
+separate rows. One Command + Z still undoes the whole step.</li>
+<li>Dropping effects from FL's Browser onto the chain panel is checked
+through the panel's own drop handling, not yet with a real drag from the
+Browser: try it once in your FL.</li>
+</ul>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/sync-workflow.md">docs/guide/sync-workflow.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

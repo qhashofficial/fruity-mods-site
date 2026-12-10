@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porting · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html" aria-current="page">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="porting-fruity-mods">Porting Fruity Mods</h1>
+<p>Draft. It describes the target architecture; parts marked
+<strong>planned</strong> are not in the tree yet. Today Fruity Mods runs
+on macOS on Apple Silicon only, and the maintainers are not building
+another target. This page is for whoever does.</p>
+<p>A target is <code>&lt;os&gt;-&lt;arch&gt;</code>:
+<code>macos-arm64</code> (built), <code>macos-x64</code>,
+<code>windows-x64</code>, <code>windows-arm64</code>. A port touches
+four places and nothing else:</p>
+<table>
+<thead>
+<tr>
+<th>You add</th>
+<th>Where</th>
+<th>Interface</th>
+<th>Done when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a CPU</td>
+<td><code>platform/hook/arch/&lt;arch&gt;/</code></td>
+<td><code>platform/hook/arch.h</code></td>
+<td><code>conf_arch</code> passes</td>
+</tr>
+<tr>
+<td>an operating system</td>
+<td><code>platform/os/&lt;os&gt;/</code></td>
+<td><code>platform/os/os.h</code></td>
+<td><code>conf_os</code> passes</td>
+</tr>
+<tr>
+<td>FL's compiler on that OS</td>
+<td><code>platform/fl/abi/</code></td>
+<td><code>platform/fl/abi.h</code></td>
+<td><code>conf_flabi</code> passes</td>
+</tr>
+<tr>
+<td>FL's controls as OS views</td>
+<td><code>platform/fl/vcl_&lt;os&gt;.*</code></td>
+<td><code>platform/fl/native_view.h</code></td>
+<td>the smoke checklist</td>
+</tr>
+<tr>
+<td>FL builds</td>
+<td><code>platform/anchors/&lt;target&gt;/</code>,
+<code>platform/maps/&lt;target&gt;/</code></td>
+<td><a href="anchors.html">anchors.md</a></td>
+<td>the verifier and the smoke checklist</td>
+</tr>
+<tr>
+<td>the launcher and the manager</td>
+<td><code>launcher/&lt;os&gt;/</code>, <code>app/</code></td>
+<td>below</td>
+<td>the command-line tests</td>
+</tr>
+</tbody>
+</table>
+<p>The portable code (<code>platform/core</code>, <code>hook</code>,
+<code>fl</code>, <code>ui</code>) includes no OS header, and a test
+fails the build when it does. You should not need to edit it. When you
+do, that is a gap in an interface: open an issue first.</p>
+<h2 id="before-you-write-code">Before you write code</h2>
+<p>Three facts decide whether a port is possible. Establish them on your
+target and write them down in your first pull request, as a section of
+this page.</p>
+<ol type="1">
+<li><strong>How the library gets into FL before FL's engine
+runs.</strong> On macOS the launcher starts FL with
+<code>DYLD_INSERT_LIBRARIES</code>; FL's entitlements allow it
+(<code>tools/fl_check.sh</code> checks). FL binds its form handlers by
+name when it creates its forms, so method hooks must be in place before
+FL's engine library runs. FL's files on disk stay untouched: no patched
+executable, no library dropped into FL's folder.</li>
+<li><strong>FL's compiler.</strong> FL's Mac engine is Free Pascal:
+<code>tools/rtti_map.py</code> reads its class tables, and
+<code>platform/fl/abi/fpc.c</code> knows its strings. Which compiler
+builds FL for your OS, how it lays out a string, a class and a method
+table, and whether FL's functions follow the C calling convention of
+your target: nobody here has looked. Teach <code>rtti_map.py</code> your
+binary format and compare its output with the Mac's map: the published
+method names are your landmarks for every anchor.</li>
+<li><strong>What FL's controls are to the OS.</strong> On the Mac each
+FL control has an <code>NSView</code>. The platform needs the mapping
+both ways.</li>
+</ol>
+<p>Never read, map or change anything to do with FL's licensing, on any
+OS. <code>rtti_map.py</code> skips those names on purpose.</p>
+<h2 id="archh-planned"><code>arch.h</code> (planned)</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* platform/hook/arch.h: machine code for one CPU. The hook registry, the trampoline and the one-hook rule are</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * portable (hook/inline_hook.c); this is all they ask. */</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdint.h&gt;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">/* Bytes an inline hook overwrites at the start of a function: 16 on arm64 (ldr x16, #8; br x16; the address). */</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> fm_arch_patch_size<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">/* How many leading bytes of `code` can move to a trampoline unchanged: whole instructions, at least the patch size.</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"> * 0 when a PC-relative instruction or a branch is among them: that function can&#39;t be hooked. */</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> fm_arch_relocatable<span class="op">(</span><span class="dt">const</span> <span class="dt">uint8_t</span> <span class="op">*</span>code<span class="op">,</span> <span class="dt">size_t</span> available<span class="op">);</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="co">/* Writes a jump to `destination` into `out` (patch-size bytes). */</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_arch_encode_jump<span class="op">(</span><span class="dt">uint8_t</span> <span class="op">*</span>out<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>destination<span class="op">);</span></span></code></pre></div>
+<p>An anchor's signature is the first bytes of its function, at least
+the patch size. A CPU with variable-length instructions needs a length
+decoder for the second function.</p>
+<h2 id="abih-planned"><code>abi.h</code> (planned)</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* platform/fl/abi.h: how FL&#39;s compiler lays out what the platform touches. */</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdint.h&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co">/* A constant FL string for UTF-8 text: FL&#39;s functions take it, FL never frees or changes it. Cached per text. */</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>fm_flabi_const_string<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>utf8<span class="op">);</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co">/* FL&#39;s string as UTF-8 into `buffer`; returns the bytes needed. NULL is FL&#39;s empty string. */</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> fm_flabi_string_utf8<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>fl_string<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>buffer<span class="op">,</span> <span class="dt">size_t</span> capacity<span class="op">);</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="co">/* The code-pointer slot of a published method, located by the RTTI map (the record&#39;s offset in the engine image).</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"> * NULL unless the record there names `method` and points at `code_offset`: a map from another build is never used. */</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">**</span>fm_flabi_method_slot<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>engine_base<span class="op">,</span> <span class="dt">uint64_t</span> entry_offset<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>method<span class="op">,</span> <span class="dt">uint64_t</span> code_offset<span class="op">);</span></span></code></pre></div>
+<p>The platform calls FL through C function pointer types. Check that on
+your target; where FL's convention differs (hidden result pointers,
+<code>Self</code>), the accessor in <code>platform/fl</code> gets a
+per-target shim, in a file named for the target.</p>
+<h2 id="osh-planned"><code>os.h</code> (planned)</h2>
+<p>Strings are UTF-8. Functions returning <code>int</code> answer 1 for
+done, 0 for failed. Unless a comment says otherwise, calls come from
+FL's main thread.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* platform/os/os.h: what the portable platform asks of the operating system. */</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdint.h&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">void</span> <span class="op">(*</span>fm_os_fn<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">/* ---- identity ---- */</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>fm_os_target<span class="op">(</span><span class="dt">void</span><span class="op">);</span>    <span class="co">/* &quot;macos-arm64&quot; */</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_host_is_fl<span class="op">(</span><span class="dt">void</span><span class="op">);</span>        <span class="co">/* this process is FL Studio itself, not a helper it started */</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>fm_os_fl_build<span class="op">(</span><span class="dt">void</span><span class="op">);</span>  <span class="co">/* as FL&#39;s About box shows it, &quot;26.2.0.5708&quot;; &quot;unknown&quot; */</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_pid<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_keep_children_clean<span class="op">(</span><span class="dt">void</span><span class="op">);</span>  <span class="co">/* FL&#39;s child processes (plug-in scanner, bridges) start without the library */</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="co">/* ---- folders: no trailing separator, valid while the process runs ---- */</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>fm_os_support_dir<span class="op">(</span><span class="dt">void</span><span class="op">);</span>   <span class="co">/* $FLMODS_SUPPORT_DIR, else the user&#39;s Fruity Mods folder */</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>fm_os_log_dir<span class="op">(</span><span class="dt">void</span><span class="op">);</span>       <span class="co">/* $FLMODS_LOG_DIR, else the user&#39;s log folder */</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>fm_os_platform_dir<span class="op">(</span><span class="dt">void</span><span class="op">);</span>  <span class="co">/* the folder of the loaded platform library */</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co">/* ---- files ---- */</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_mkdirs<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>dir<span class="op">);</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_read_file<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">,</span> <span class="dt">void</span> <span class="op">**</span>bytes<span class="op">,</span> <span class="dt">size_t</span> <span class="op">*</span>size<span class="op">);</span>  <span class="co">/* the caller frees *bytes */</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_write_atomic<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>bytes<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">);</span>  <span class="co">/* a reader sees the old file or the new */</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_remove<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">);</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_list_dir<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>dir<span class="op">,</span> <span class="dt">void</span> <span class="op">(*</span>each<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">,</span> <span class="dt">int</span> is_dir<span class="op">),</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_file_stamp<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">,</span> <span class="dt">uint64_t</span> <span class="op">*</span>size<span class="op">,</span> <span class="dt">int64_t</span> <span class="op">*</span>modified_ns<span class="op">);</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_copy_file<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>from<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>to<span class="op">);</span>  <span class="co">/* a clone where the file system has one */</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> fm_os_file_lock fm_os_file_lock<span class="op">;</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>fm_os_file_lock <span class="op">*</span>fm_os_lock_file<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">);</span>  <span class="co">/* exclusive across processes; waits */</span></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_unlock_file<span class="op">(</span>fm_os_file_lock <span class="op">*</span>lock<span class="op">);</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> fm_os_watch fm_os_watch<span class="op">;</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>fm_os_watch <span class="op">*</span>fm_os_watch_dir<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>dir<span class="op">,</span> fm_os_fn changed<span class="op">,</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span>  <span class="co">/* `changed` runs on the main thread */</span></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a><span class="co">/* ---- libraries and images ---- */</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> fm_os_library fm_os_library<span class="op">;</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>fm_os_library <span class="op">*</span>fm_os_library_open<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>error<span class="op">,</span> <span class="dt">size_t</span> error_size<span class="op">);</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">*</span>fm_os_library_symbol<span class="op">(</span>fm_os_library <span class="op">*</span>library<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">);</span></span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a><span class="co">/* Calls `loaded` once for the image whose file is named `file_name`: at once when it is in the process already, else</span></span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a><span class="co"> * on the thread that loads it, before FL creates its forms. */</span></span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">void</span> <span class="op">(*</span>fm_os_image_fn<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>base<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">);</span></span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_on_image<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>file_name<span class="op">,</span> fm_os_image_fn loaded<span class="op">,</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span></span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a><span class="co">/* ---- this process&#39;s memory ---- */</span></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> fm_os_page_size<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_write_data<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>at<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>bytes<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">);</span>  <span class="co">/* into a read-only data page (a method table) */</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_write_code<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>at<span class="op">,</span> <span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>bytes<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">);</span>  <span class="co">/* into code; the instruction cache is flushed */</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">*</span>fm_os_alloc_code<span class="op">(</span><span class="dt">const</span> <span class="dt">void</span> <span class="op">*</span>bytes<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">);</span>          <span class="co">/* an executable copy, for a trampoline; NULL */</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a><span class="co">/* ---- threads and time ---- */</span></span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_os_is_main_thread<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_main_async<span class="op">(</span>fm_os_fn fn<span class="op">,</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span>  <span class="co">/* from any thread but the audio thread */</span></span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a><span class="co">/* A wake-up for the main thread that the audio thread may raise: no lock, no allocation; raises merge. */</span></span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> fm_os_signal fm_os_signal<span class="op">;</span></span>
+<span id="cb3-53"><a href="#cb3-53" aria-hidden="true" tabindex="-1"></a>fm_os_signal <span class="op">*</span>fm_os_signal_new<span class="op">(</span>fm_os_fn on_main<span class="op">,</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span></span>
+<span id="cb3-54"><a href="#cb3-54" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_signal_raise<span class="op">(</span>fm_os_signal <span class="op">*</span>signal<span class="op">);</span></span>
+<span id="cb3-55"><a href="#cb3-55" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> fm_os_timer fm_os_timer<span class="op">;</span></span>
+<span id="cb3-56"><a href="#cb3-56" aria-hidden="true" tabindex="-1"></a>fm_os_timer <span class="op">*</span>fm_os_timer_start<span class="op">(</span><span class="dt">double</span> seconds<span class="op">,</span> <span class="dt">int</span> repeats<span class="op">,</span> fm_os_fn fn<span class="op">,</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span></span>
+<span id="cb3-57"><a href="#cb3-57" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_timer_stop<span class="op">(</span>fm_os_timer <span class="op">*</span>timer<span class="op">);</span></span>
+<span id="cb3-58"><a href="#cb3-58" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> fm_os_mutex fm_os_mutex<span class="op">;</span></span>
+<span id="cb3-59"><a href="#cb3-59" aria-hidden="true" tabindex="-1"></a>fm_os_mutex <span class="op">*</span>fm_os_mutex_new<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
+<span id="cb3-60"><a href="#cb3-60" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_mutex_lock<span class="op">(</span>fm_os_mutex <span class="op">*</span>mutex<span class="op">);</span></span>
+<span id="cb3-61"><a href="#cb3-61" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_mutex_unlock<span class="op">(</span>fm_os_mutex <span class="op">*</span>mutex<span class="op">);</span></span>
+<span id="cb3-62"><a href="#cb3-62" aria-hidden="true" tabindex="-1"></a><span class="dt">int64_t</span> fm_os_now_ns<span class="op">(</span><span class="dt">void</span><span class="op">);</span>                         <span class="co">/* monotonic */</span></span>
+<span id="cb3-63"><a href="#cb3-63" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_wall_time<span class="op">(</span><span class="dt">char</span> <span class="op">*</span>buffer<span class="op">,</span> <span class="dt">size_t</span> size<span class="op">);</span>    <span class="co">/* local time for a log line, to the millisecond */</span></span>
+<span id="cb3-64"><a href="#cb3-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-65"><a href="#cb3-65" aria-hidden="true" tabindex="-1"></a><span class="co">/* ---- the shell: what the platform shows outside FL&#39;s own controls ---- */</span></span>
+<span id="cb3-66"><a href="#cb3-66" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb3-67"><a href="#cb3-67" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint32_t</span> size<span class="op">;</span>                          <span class="co">/* bytes of this struct */</span></span>
+<span id="cb3-68"><a href="#cb3-68" aria-hidden="true" tabindex="-1"></a>    <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>section<span class="op">,</span> <span class="op">*</span>title<span class="op">,</span> <span class="op">*</span>shortcut<span class="op">;</span> <span class="co">/* section NULL: the platform&#39;s own items; shortcut is shown, never fired */</span></span>
+<span id="cb3-69"><a href="#cb3-69" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int32_t</span> checked<span class="op">,</span> enabled<span class="op">,</span> separator<span class="op">,</span> header<span class="op">;</span></span>
+<span id="cb3-70"><a href="#cb3-70" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> fm_os_menu_item<span class="op">;</span></span>
+<span id="cb3-71"><a href="#cb3-71" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb3-72"><a href="#cb3-72" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="op">(*</span>count<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span></span>
+<span id="cb3-73"><a href="#cb3-73" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> <span class="op">(*</span>item<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> <span class="dt">int</span> index<span class="op">,</span> fm_os_menu_item <span class="op">*</span>out<span class="op">);</span>  <span class="co">/* asked each time the menu opens */</span></span>
+<span id="cb3-74"><a href="#cb3-74" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> <span class="op">(*</span>pick<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> <span class="dt">int</span> index<span class="op">);</span></span>
+<span id="cb3-75"><a href="#cb3-75" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> <span class="op">(*</span>highlight<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> <span class="dt">int</span> index<span class="op">);</span>                   <span class="co">/* -1: none; the platform writes FL&#39;s hint bar */</span></span>
+<span id="cb3-76"><a href="#cb3-76" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> fm_os_menu_model<span class="op">;</span></span>
+<span id="cb3-77"><a href="#cb3-77" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_menu_install<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>title<span class="op">,</span> <span class="dt">const</span> fm_os_menu_model <span class="op">*</span>model<span class="op">,</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span>  <span class="co">/* stays when FL rebuilds its menu */</span></span>
+<span id="cb3-78"><a href="#cb3-78" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_alert<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">);</span>                   <span class="co">/* a message box that doesn&#39;t block the caller */</span></span>
+<span id="cb3-79"><a href="#cb3-79" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_bubble<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">,</span> <span class="dt">double</span> seconds<span class="op">);</span>  <span class="co">/* a note near the pointer; takes no click and no focus */</span></span>
+<span id="cb3-80"><a href="#cb3-80" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_badge<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">);</span>                   <span class="co">/* marks the modded FL (the Dock&#39;s badge); may do nothing */</span></span>
+<span id="cb3-81"><a href="#cb3-81" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb3-82"><a href="#cb3-82" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint32_t</span> size<span class="op">;</span></span>
+<span id="cb3-83"><a href="#cb3-83" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint32_t</span> character<span class="op">;</span>  <span class="co">/* the key&#39;s character, lower case */</span></span>
+<span id="cb3-84"><a href="#cb3-84" aria-hidden="true" tabindex="-1"></a>    <span class="dt">uint32_t</span> keys<span class="op">;</span>       <span class="co">/* FM_KEY_* of fruitymods.h */</span></span>
+<span id="cb3-85"><a href="#cb3-85" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int32_t</span> repeat<span class="op">;</span></span>
+<span id="cb3-86"><a href="#cb3-86" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> fm_os_key<span class="op">;</span></span>
+<span id="cb3-87"><a href="#cb3-87" aria-hidden="true" tabindex="-1"></a><span class="co">/* Keys on their way to FL: `key` returns 1 to take one. Not asked while a modal window is up or a text field has the</span></span>
+<span id="cb3-88"><a href="#cb3-88" aria-hidden="true" tabindex="-1"></a><span class="co"> * keyboard. */</span></span>
+<span id="cb3-89"><a href="#cb3-89" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_on_key<span class="op">(</span><span class="dt">int</span> <span class="op">(*</span>key<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> <span class="dt">const</span> fm_os_key <span class="op">*</span>event<span class="op">),</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span></span>
+<span id="cb3-90"><a href="#cb3-90" aria-hidden="true" tabindex="-1"></a><span class="dt">uint32_t</span> fm_os_keys_held<span class="op">(</span><span class="dt">void</span><span class="op">);</span>      <span class="co">/* FM_KEY_* held now */</span></span>
+<span id="cb3-91"><a href="#cb3-91" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_pointer<span class="op">(</span><span class="dt">int</span> <span class="op">*</span>x<span class="op">,</span> <span class="dt">int</span> <span class="op">*</span>y<span class="op">);</span>  <span class="co">/* screen pixels */</span></span>
+<span id="cb3-92"><a href="#cb3-92" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> fm_settings_pages<span class="op">;</span>            <span class="co">/* ui/settings_model.h: the mods, their states, each page&#39;s rows and values */</span></span>
+<span id="cb3-93"><a href="#cb3-93" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_settings_show<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> fm_settings_pages <span class="op">*</span>pages<span class="op">);</span></span>
+<span id="cb3-94"><a href="#cb3-94" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_open_manager<span class="op">(</span><span class="dt">void</span><span class="op">);</span>       <span class="co">/* brings the Fruity Mods app forward, starting it when needed */</span></span>
+<span id="cb3-95"><a href="#cb3-95" aria-hidden="true" tabindex="-1"></a><span class="co">/* Requests from the manager app to this FL (&quot;open-project&quot; with a path), delivered on the main thread. */</span></span>
+<span id="cb3-96"><a href="#cb3-96" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> fm_os_on_request<span class="op">(</span><span class="dt">void</span> <span class="op">(*</span>request<span class="op">)(</span><span class="dt">void</span> <span class="op">*</span>ctx<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>text<span class="op">),</span> <span class="dt">void</span> <span class="op">*</span>ctx<span class="op">);</span></span></code></pre></div>
+<h2 id="native_viewh-planned"><code>native_view.h</code> (planned)</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* platform/fl/native_view.h: FL&#39;s controls as the OS&#39;s views. */</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stddef.h&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">*</span>fm_flos_control_view<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>control<span class="op">);</span>  <span class="co">/* the OS view (an NSView, a window handle) FL shows `control` in; NULL */</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> <span class="op">*</span>fm_flos_view_control<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>view<span class="op">);</span>     <span class="co">/* FL&#39;s control behind one of FL&#39;s views; NULL for a view that isn&#39;t FL&#39;s */</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">size_t</span> fm_flos_control_name<span class="op">(</span><span class="dt">void</span> <span class="op">*</span>view<span class="op">,</span> <span class="dt">char</span> <span class="op">*</span>buffer<span class="op">,</span> <span class="dt">size_t</span> capacity<span class="op">);</span>  <span class="co">/* &quot;&lt;class&gt;:&lt;name&gt;&quot;; the bytes needed */</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fm_flos_open_project<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>path<span class="op">);</span>  <span class="co">/* FL&#39;s own open of a file: FL asks about unsaved changes itself */</span></span></code></pre></div>
+<h2 id="the-launcher-and-the-manager-planned">The launcher and the
+manager (planned)</h2>
+<p>The manager's logic is <code>FruityModsKit</code> (Swift, Foundation
+only). Its OS calls sit behind one protocol:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode swift"><code class="sourceCode swift"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span> <span class="kw">protocol</span> HostOS <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> <span class="va">target</span><span class="op">:</span> String <span class="op">{</span> <span class="kw">get</span> <span class="op">}</span>                                        <span class="co">// &quot;macos-arm64&quot;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">paths</span><span class="op">(</span><span class="va">home</span><span class="op">:</span> <span class="dt">URL</span><span class="op">,</span> <span class="va">env</span><span class="op">:</span> [<span class="dt">String</span><span class="op">:</span> <span class="dt">String</span>]<span class="op">)</span> -&gt; <span class="fu">Paths</span>             <span class="co">// support, logs, where apps live</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">flInstalls</span><span class="op">(</span><span class="va">in</span> <span class="va">searchDirs</span><span class="op">:</span> [<span class="dt">URL</span>]<span class="op">)</span> -&gt; [<span class="fu">FLApp</span>]                  <span class="co">// each with its build and its engine&#39;s sha256</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">launch</span><span class="op">(</span><span class="va">fl</span><span class="op">:</span> <span class="dt">FLApp</span><span class="op">,</span> <span class="va">platformLibrary</span><span class="op">:</span> <span class="dt">URL</span><span class="op">,</span> <span class="va">env</span><span class="op">:</span> [<span class="dt">String</span><span class="op">:</span> <span class="dt">String</span>]<span class="op">,</span> <span class="va">project</span><span class="op">:</span> <span class="dt">String</span><span class="op">?)</span> <span class="kw">throws</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">processPath</span><span class="op">(</span><span class="va">_</span> <span class="va">pid</span><span class="op">:</span> <span class="dt">Int32</span><span class="op">)</span> -&gt; <span class="fu">String</span>?</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">activate</span><span class="op">(</span><span class="va">_</span> <span class="va">pid</span><span class="op">:</span> <span class="dt">Int32</span><span class="op">)</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">requestOpen</span><span class="op">(</span><span class="va">_</span> <span class="va">pid</span><span class="op">:</span> <span class="dt">Int32</span><span class="op">,</span> <span class="va">project</span><span class="op">:</span> <span class="dt">String</span><span class="op">)</span>                   <span class="co">// reaches fm_os_on_request in that FL</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">withFileLock</span><span class="op">&lt;</span><span class="dt">T</span><span class="op">&gt;(</span><span class="va">_</span> <span class="va">url</span><span class="op">:</span> <span class="dt">URL</span><span class="op">,</span> <span class="va">_</span> <span class="va">body</span><span class="op">:</span> <span class="op">()</span> <span class="dt">throws</span> -&gt; <span class="va">T</span><span class="op">)</span> <span class="kw">rethrows</span> -&gt; <span class="fu">T</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">func</span> <span class="fu">unpack</span><span class="op">(</span><span class="va">_</span> <span class="va">archive</span><span class="op">:</span> <span class="dt">URL</span><span class="op">,</span> <span class="va">to</span> <span class="va">folder</span><span class="op">:</span> <span class="dt">URL</span><span class="op">)</span> <span class="kw">throws</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>launch</code> is the launcher contract: FL starts as a new
+process beside any plain FL, with the platform library loaded before
+FL's engine runs, <code>FLMODS_SUPPORT_DIR</code> (and
+<code>FLMODS_OPEN_PROJECT</code>) in its environment, on the user's own
+FL profile. Where the OS has no environment switch for that, a small
+helper executable in <code>launcher/&lt;os&gt;/</code> does it.</p>
+<p>A frontend on another OS does not have to be Swift. The command line
+(<code>fruitymods setup | list | install | remove | enable | disable | launch | update | uninstall</code>,
+each with <code>--json</code>) is the contract: build a window over it,
+or implement the same commands and pass
+<code>tests/shared_cases.json</code> and the command-line test
+script.</p>
+<h2 id="conformance-tests-planned">Conformance tests (planned)</h2>
+<p>They need no FL and run from CMake on every target
+(<code>ctest</code>), and from <code>make test</code> on macOS.</p>
+<table>
+<thead>
+<tr>
+<th>Suite</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>conf_abi</code></td>
+<td>the SDK header as C99, C11 and C++17; <code>FMHost</code>'s layout
+against <code>tests/sdk_layout.txt</code>; a mod exports
+<code>fm_mod_main</code> alone</td>
+</tr>
+<tr>
+<td><code>conf_arch</code></td>
+<td>hooks on fixture functions: the replacement runs, the original runs
+through the trampoline, a second hook is refused, a prologue that can't
+move is refused, a patch across a page edge</td>
+</tr>
+<tr>
+<td><code>conf_os</code></td>
+<td>every function above in a temporary folder: atomic write under a
+reader, the lock across two processes, the watcher, library and symbol
+lookup, the image callback, data and code writes, main-thread order, the
+signal from a second thread, timers, the menu and settings models
+without a screen</td>
+</tr>
+<tr>
+<td><code>conf_flabi</code></td>
+<td>a fixture engine in your compiler's layout: string round trip,
+method lookup, the slot swap and its refusal on a wrong map</td>
+</tr>
+<tr>
+<td><code>conf_core</code></td>
+<td>the gate on <code>tests/shared_cases.json</code>, load order,
+settings merge, anchors accepted and refused</td>
+</tr>
+</tbody>
+</table>
+<p>The Windows and x64 stubs compile and fail <code>conf_os</code> and
+<code>conf_arch</code>. The CI job that runs them is allowed to fail;
+your port turns it green and removes the allowance.</p>
+<h2 id="smoke-checklist-in-a-real-fl">Smoke checklist in a real FL</h2>
+<p>Conformance proves the layers. FL proves the port. With a build of
+your target and anchors for your FL build:</p>
+<ol type="1">
+<li>FL starts from the manager; plain FL still starts from its own icon;
+FL's files have the checksums they had.</li>
+<li>The log says
+<code>anchors loaded for FL &lt;build&gt;: N ok, 0 refused</code> and
+<code>RTTI map loaded</code>.</li>
+<li>With no mod: the Mods menu, Settings…, the badge; FL otherwise
+behaves as plain FL.</li>
+<li>The SDK template loads: its menu item shows its bubble, its setting
+changes in the manager and applies in FL.</li>
+<li>Radial Tools opens its ring in the Playlist and the Piano roll and
+switches the tool.</li>
+<li>A setting changed in the manager while FL runs applies at once;
+quitting FL removes its run-state file.</li>
+<li>For each first-party mod you ship on the target: its guide in
+<code>docs/guide/</code>, start to end.</li>
+</ol>
+<p>Put the results in your pull request. A port without step 1's
+checksums is not reviewed.</p>
+<h2 id="order-that-worked-for-macos">Order that worked for macOS</h2>
+<p>The loader and a mod on the SDK first, with no hook at all. Then the
+image callback, the RTTI map and one method hook. Then anchors and one
+inline hook. Then paint. Each of those is useful alone and reviewable
+alone.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/porting.md">docs/dev/porting.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

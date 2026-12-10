@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDK · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html" aria-current="page">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="fruity-mods-sdk">Fruity Mods SDK</h1>
+<p>Write a mod for FL Studio 2026 on macOS (Apple Silicon) that runs
+inside FL through the Fruity Mods platform. A mod is a folder with
+<code>mod.json</code> and one dylib. The dylib includes
+<code>include/fruitymods.h</code>, exports one function,
+<code>fm_mod_main</code>, and links against nothing of Fruity Mods: the
+platform hands it a table of functions, <code>FMHost</code>.</p>
+<ul>
+<li><code>include/fruitymods.h</code>: the whole API, with a comment on
+every function.</li>
+<li><code>template/</code>: a working mod to copy (one command, one
+setting, one menu item, one event).</li>
+<li><code>docs/manifest.md</code>: every field of
+<code>mod.json</code>.</li>
+</ul>
+<h2 id="getting-started">Getting started</h2>
+<pre><code>sdk=&quot;$PWD&quot;                                  # this folder
+cp -R template ~/hello &amp;&amp; cd ~/hello        # then set &quot;id&quot;: &quot;hello&quot; (and the name) in mod.json
+make SDK=&quot;$sdk&quot;                             # builds hello.dylib; clang from the Command Line Tools is enough
+dest=&quot;$HOME/Library/Application Support/Fruity Mods/mods/hello&quot;   # the folder&#39;s name is the id
+mkdir -p &quot;$dest&quot; &amp;&amp; cp mod.json hello.dylib &quot;$dest/&quot;</code></pre>
+<p>Start FL with mods from the Fruity Mods app. Your mod has a section
+in FL's <code>Mods</code> menu and a page in
+<code>Mods &gt; Settings…</code>. When it doesn't load, the app's
+Library and that settings page say why (the gate, below). Log lines go
+to <code>~/Library/Logs/Fruity Mods/fruitymods.log</code>, prefixed with
+<code>[&lt;id&gt;]</code>.</p>
+<p>Build flags that matter:
+<code>-arch arm64 -dynamiclib -fvisibility=hidden</code> (only
+<code>fm_mod_main</code> is exported; the header marks it visible) and
+<code>-mmacosx-version-min=13.0</code>. A mod may use AppKit and any
+system framework.</p>
+<h2 id="what-a-mod-does-in-fm_mod_main">What a mod does in
+fm_mod_main</h2>
+<p>It registers, and returns 0:</p>
+<ul>
+<li>commands (<code>host-&gt;command</code>): named
+<code>&lt;id&gt;.&lt;name&gt;</code>, runnable from menus, shortcuts and
+FL's track menu;</li>
+<li>Mods menu items (<code>host-&gt;menu_item</code>), track menu items
+(<code>host-&gt;track_menu_item</code>, capability
+<code>track_menu</code>);</li>
+<li>event callbacks (<code>host-&gt;on</code>) and work for when FL's
+engine has loaded (<code>host-&gt;on_engine_loaded</code>).</li>
+</ul>
+<p>Settings are declared in <code>mod.json</code>, not in code: the
+platform builds the settings page and the defaults from them. The mod
+reads them with <code>setting_bool</code>, <code>setting_number</code>,
+<code>setting_string</code> and changes them with
+<code>setting_set</code>; keys start with <code>&lt;id&gt;.</code>.
+<code>FM_EVENT_SETTING_CHANGED</code> tells it when a value changed (in
+FL or in the app).</p>
+<p>Everything happens on FL's main thread. Return quickly from
+callbacks: FL waits for them.</p>
+<h2 id="capabilities">Capabilities</h2>
+<p>Listed in <code>mod.json</code>'s <code>capabilities</code>; the
+platform starts the service before <code>fm_mod_main</code>, and
+<code>host-&gt;has(host, name)</code> says whether it works on the
+running FL build (from the engine-loaded callback on).</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Gives</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>undo</code></td>
+<td><code>undo_begin</code>/<code>undo_end</code> (one FL history entry
+for what the mod does), the history events</td>
+</tr>
+<tr>
+<td><code>track_menu</code></td>
+<td><code>track_menu_item</code></td>
+</tr>
+<tr>
+<td><code>mixer_events</code></td>
+<td><code>FM_EVENT_MIXER_CHANGED</code></td>
+</tr>
+<tr>
+<td><code>clip_events</code></td>
+<td><code>FM_EVENT_CLIPS_EDITED</code></td>
+</tr>
+<tr>
+<td><code>raw</code></td>
+<td><code>anchor</code>, <code>anchor_field</code>,
+<code>resolve_method</code>, <code>hook_method</code>,
+<code>hook_anchor</code>: FL's internals</td>
+</tr>
+<tr>
+<td><code>paint</code></td>
+<td>FL's editors (the Playlist and the Piano roll) and FL's drawing:
+<code>editor_*</code> (the current tool, switching it, the tools shown,
+presses in the grid, FL's colors of the editor, the editor FL's keys go
+to), <code>surface_*</code> (an FL paint box on the editor),
+<code>paint_*</code> (FL's disc, tool buttons, ring sectors and lines by
+FL's vector renderer, text in FL's menu font) and
+<code>theme_color</code></td>
+</tr>
+</tbody>
+</table>
+<p>The raw tier is per FL build. A mod using it lists the builds in
+<code>fl_builds</code> and may ship
+<code>anchors/&lt;build&gt;.json</code> (the platform's anchor format:
+an offset and a byte signature per name, checked against the running FL
+before use). Every other part of the API holds on every FL build the
+platform supports.</p>
+<h2 id="abi">ABI</h2>
+<ul>
+<li><code>FMHost</code> only grows at its end. A field never moves or
+changes meaning inside a major version; enums only gain values at their
+end; every struct that crosses the boundary starts with its size.</li>
+<li><code>mod.json</code>'s <code>api</code> names the API the mod was
+built for. While the major is 0, the minor must match the platform's
+exactly (the table may still change). From 1.0 on: the same major, and
+the platform's minor at least the mod's.</li>
+<li>A mod that wants to run on a platform older than its header checks
+<code>FM_HAS(host, field)</code> before using a newer field.</li>
+<li>The API is 0.2 until the SDK is published; it becomes 1.0 then.</li>
+</ul>
+<h2 id="the-gate">The gate</h2>
+<p>The platform loads mods in dependency order, then by
+<code>order</code>, then by id, and refuses one with a reason when:</p>
+<ol type="1">
+<li><code>mod.json</code> is missing or not a JSON object;</li>
+<li><code>id</code> doesn't match <code>[a-z][a-z0-9_]{1,23}</code> or
+isn't the folder's name;</li>
+<li>the user turned it off;</li>
+<li><code>api</code> doesn't fit (above);</li>
+<li><code>platform</code> names a newer platform than the running
+one;</li>
+<li><code>internal_abi</code> (first-party mods only) differs from the
+platform's;</li>
+<li><code>fl_builds</code> doesn't hold the running FL build, or the mod
+uses <code>raw</code> without listing any;</li>
+<li>a mod named in <code>depends</code> isn't loaded;</li>
+<li>the dylib doesn't open, has no <code>fm_mod_main</code>, or
+<code>fm_mod_main</code> returns non-zero.</li>
+</ol>
+<p>A mod that doesn't load never stops FL or another mod.</p>
+<h2 id="rules-inside-fl">Rules inside FL</h2>
+<ul>
+<li>No constructors and no <code>+load</code>: <code>fm_mod_main</code>
+is the only way in.</li>
+<li>Every Objective-C class name starts with the manifest's
+<code>objc_prefix</code>: all mods share one class name space.</li>
+<li>Never read, map or change anything to do with FL's licensing. Never
+change FL's files on disk.</li>
+<li>One user action is one undo step; a mod adds no latency to FL's
+audio.</li>
+</ul>
+<p>Licence: MIT (<code>LICENSE</code>).</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/sdk/README.md">sdk/README.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

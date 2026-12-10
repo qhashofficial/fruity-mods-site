@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./" aria-current="page">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="getting-started">Getting started</h1>
+<p>Fruity Mods starts a second FL Studio with mods inside it. Your usual
+FL keeps running as it is, and both use the same FL settings, plug-ins
+and projects.</p>
+<h2 id="install">Install</h2>
+<p>You need an Apple Silicon Mac with macOS 13 or later, FL Studio 2026
+build 26.2.0.5708 and your own FL licence.</p>
+<p>In Terminal:</p>
+<pre><code>curl -fsSL https://fruitymods.com/install | bash</code></pre>
+<p>Then add mods from the app's Library.</p>
+<p>The installer says what it does, one step per line:</p>
+<pre><code>Fruity Mods installer
+  ✓ Mac checked: Apple silicon, macOS 15.2
+  ✓ Fruity Mods 0.1.0 downloaded, checksum ok
+  ✓ FL Studio 2026 26.2.0.5708 found, supported
+  ✓ Platform installed
+  ✓ App installed in /Applications/Fruity Mods.app
+Done. Fruity Mods is opening: add mods from its Library.</code></pre>
+<p>A step that fails stops it with one ✗ line that says why; a Fruity
+Mods you already had stays as it was. The app goes to
+<code>~/Applications</code> when <code>/Applications</code> isn't
+writable. Run the same line again to update. Your settings stay.</p>
+<h2 id="first-start">First start</h2>
+<ol type="1">
+<li>Open <strong>Fruity Mods</strong> from Applications.</li>
+<li>In <strong>Library &gt; Available</strong>, install the mods you
+want.</li>
+<li>The Launch screen shows three green lights: FL Studio found and
+supported, the platform installed, the mods that will load.</li>
+<li>Click <strong>Launch FL Studio with mods</strong>.</li>
+</ol>
+<p>A second FL Studio opens. You can tell it apart by the
+<strong>MODS</strong> badge on its Dock icon and the
+<strong>Mods</strong> menu in its menu bar.</p>
+<img src="images/mods-menu.png" width="256" alt="The Mods menu">
+
+<p>The Mods menu has one section per mod, then
+<strong>Settings…</strong> (Control + comma), <strong>Open Fruity
+Mods</strong> and the version.</p>
+<h2 id="settings-in-fl">Settings in FL</h2>
+<p><strong>Mods &gt; Settings…</strong> opens the same settings the app
+shows: one page for Fruity Mods itself and one per mod. A change applies
+at once, in FL and in the app. The switches on the left turn a mod on or
+off; that takes effect the next time FL starts.</p>
+<p><img src="images/settings-window.png"
+alt="The settings window in FL" /></p>
+<h2 id="next">Next</h2>
+<ul>
+<li><a href="sync-workflow.html">Sync Workflow</a> (nightly): tracks and
+mixer tracks in step, channel groups, knobs, the chain panel.</li>
+<li><a href="ara.html">ARA2 Support</a>: Melodyne on Playlist clips.</li>
+<li><a href="radial-tools.html">Radial Tools</a>: FL's tools on a
+ring.</li>
+<li><a href="splice.html">Splice Browser</a>: Splice Sounds in a tab of
+FL's Browser.</li>
+<li><a href="app.html">The app</a>, <a href="backups.html">backups</a>, <a
+href="troubleshooting.html">troubleshooting</a>.</li>
+</ul>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/getting-started.md">docs/guide/getting-started.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

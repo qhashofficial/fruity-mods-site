@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html" aria-current="page">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="troubleshooting">Troubleshooting</h1>
+<p>Start with the app's <strong>About</strong> screen: it shows the
+versions, whether FL runs with mods, and FL's log with a filter.
+<strong>Copy diagnostics</strong> gives you text to paste into a bug
+report.</p>
+<h2 id="fl-studio--isnt-supported-by-this-fruity-mods">"FL Studio …
+isn't supported by this Fruity Mods"</h2>
+<p>Fruity Mods reads FL's internals, and each FL build needs its own
+support. This release supports <strong>FL Studio 2026 build
+26.2.0.5708</strong>; FL Studio &gt; About shows yours.</p>
+<ul>
+<li>After FL updated itself, wait for a Fruity Mods release for the new
+build. Plain FL keeps working meanwhile.</li>
+<li>With several FL Studio apps on the Mac, pick the supported one in
+<strong>Settings &gt; FL Studio &gt; Choose…</strong>.</li>
+<li>The Launch button stays off while the build isn't supported, and the
+sidebar says why.</li>
+</ul>
+<h2 id="fl-studio-wasnt-found">"FL Studio wasn't found"</h2>
+<p>The app looks in <code>/Applications</code>,
+<code>~/Applications</code> and through Spotlight. <strong>Settings &gt;
+FL Studio &gt; Choose…</strong> points it at your copy.</p>
+<h2 id="macos-blocks-the-app">macOS blocks the app</h2>
+<p>The app isn't signed by a registered Apple developer yet. Installed
+with the terminal line, it opens normally. If you copied it some other
+way (a zip downloaded in a browser, AirDrop), macOS may say it can't
+check the app:</p>
+<ul>
+<li>Right-click <strong>Fruity Mods</strong> in Applications, choose
+<strong>Open</strong>, then <strong>Open</strong> again; or</li>
+<li>run
+<code>xattr -dr com.apple.quarantine "/Applications/Fruity Mods.app"</code>
+in Terminal.</li>
+</ul>
+<h2 id="mods-dont-load">Mods don't load</h2>
+<p>FL starts, but a mod's commands or features are missing.</p>
+<ol type="1">
+<li>Check that you started FL from the Fruity Mods app. FL's own icon
+starts plain FL, without the <strong>MODS</strong> badge.</li>
+<li>Open <strong>Library</strong>: a mod that didn't load shows
+<strong>Refused</strong> or <strong>Failed</strong> with the reason. The
+common ones:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Reason</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>turned off</td>
+<td>switch it on, then restart FL with mods</td>
+</tr>
+<tr>
+<td>made for FL 26.2.0.5708, this is FL …</td>
+<td>your FL build isn't supported (above)</td>
+</tr>
+<tr>
+<td>built for another Fruity Mods build: update it</td>
+<td>update Fruity Mods; the app and its mods update together</td>
+</tr>
+<tr>
+<td>needs the mod …, which isn't loaded</td>
+<td>install or switch on that mod first</td>
+</tr>
+</tbody>
+</table>
+<ol start="3" type="1">
+<li>Still nothing: <strong>About &gt; FL Studio log</strong>. Lines
+start with the mod's id, for example <code>[sync]</code>. Set
+<strong>Log level</strong> to <strong>debug</strong> for more, and
+reproduce the problem.</li>
+</ol>
+<p>If FL Studio is set to <strong>Open using Rosetta</strong> (Finder,
+Get Info on the app), turn that off: mods need FL running natively.</p>
+<h2 id="fl-with-mods-quit-the-crash-banner">FL with mods quit: the crash
+banner</h2>
+<p>The app shows a banner when FL with mods quit unexpectedly.</p>
+<ul>
+<li><strong>"FL Studio quit while loading ARA2 Support"</strong> (or
+another mod): click <strong>Turn ARA2 Support off</strong> and launch
+again. FL starts with the other mods; send the log with your
+report.</li>
+<li><strong>"FL Studio quit while Fruity Mods was starting"</strong>:
+the problem is in the platform. Check the log, or launch plain FL from
+its own icon meanwhile.</li>
+<li><strong>"FL Studio with mods quit unexpectedly"</strong>: it
+happened while you worked. Your project's backup is under
+<strong>Projects &gt; ⋯</strong>.</li>
+</ul>
+<p><strong>Dismiss</strong> hides the banner.</p>
+<h2 id="a-setting-changed-but-nothing-happened">A setting changed but
+nothing happened</h2>
+<ul>
+<li>Turning a mod on or off applies when FL starts again.</li>
+<li>Every other setting applies at once, in FL and in the app.</li>
+</ul>
+<h2 id="shortcuts-dont-fire">Shortcuts don't fire</h2>
+<p>Mods' shortcuts use the Control key: Control + G, not Command + G. FL
+keeps the keys while a text field has focus (renaming a track, typing a
+search).</p>
+<h2 id="logs">Logs</h2>
+<table>
+<thead>
+<tr>
+<th>Log</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FL with mods (platform and mods)</td>
+<td><code>~/Library/Logs/Fruity Mods/fruitymods.log</code>
+(<code>.1</code> holds the previous 2 MB)</td>
+</tr>
+<tr>
+<td>The app</td>
+<td><code>~/Library/Logs/Fruity Mods/manager.log</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="the-splice-tab-says-something-is-wrong">The SPLICE tab says
+something is wrong</h2>
+<p>The tab says why and offers one button: <strong>Open Splice</strong>
+when Splice Sounds isn't installed, <strong>Try again</strong> when it
+didn't load, <strong>Load</strong> when FL closed while it was loading.
+An expired Splice Sounds shows Splice's own page with an Update button:
+update it in Splice's app, then <strong>Mods &gt; Splice Browser &gt;
+Reload Splice Sounds</strong>. See <a href="splice.html">Splice
+Browser</a>.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/troubleshooting.md">docs/guide/troubleshooting.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

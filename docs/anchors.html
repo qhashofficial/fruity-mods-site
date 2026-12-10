@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anchors · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html" aria-current="page">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="anchors-and-fl-builds">Anchors and FL builds</h1>
+<p>Draft. Parts marked <strong>planned</strong> are not in the tree
+yet.</p>
+<p>Fruity Mods reads FL Studio's internals, so every FL build needs its
+own data: an <strong>RTTI map</strong> (FL's published methods) and
+<strong>anchor files</strong> (everything unpublished). Supporting a new
+FL build means producing that data and proving it. No platform code
+changes unless FL itself changed how something works.</p>
+<h2 id="what-is-where">What is where</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>platform/maps/&lt;target&gt;/&lt;build&gt;.tsv</code></td>
+<td>class, method, code offset and method-record offset of every
+published method, made by <code>tools/rtti_map.py</code></td>
+</tr>
+<tr>
+<td><code>platform/anchors/&lt;target&gt;/&lt;build&gt;.json</code></td>
+<td>the anchors the platform's services use</td>
+</tr>
+<tr>
+<td><code>mods/&lt;id&gt;/anchors/&lt;target&gt;/&lt;build&gt;.json</code></td>
+<td>anchors only that mod uses</td>
+</tr>
+</tbody>
+</table>
+<p>Planned: the <code>&lt;target&gt;</code> folder
+(<code>macos-arm64</code>) and maps checked into the repository. Today
+the files are <code>anchors/&lt;build&gt;.json</code>, and
+<code>make maps</code> builds the map from the FL Studio on your Mac. A
+flat <code>anchors/&lt;build&gt;.json</code> keeps loading as
+<code>macos-arm64</code>.</p>
+<p>All anchor files of a build share one name space. A name already
+taken is refused and logged, so a mod prefixes its own
+(<code>ara_…</code>, <code>splice_…</code>).</p>
+<h2 id="an-anchor-file">An anchor file</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;build&quot;</span><span class="fu">:</span> <span class="st">&quot;26.2.0.5708&quot;</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;target&quot;</span><span class="fu">:</span> <span class="st">&quot;macos-arm64&quot;</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;engine&quot;</span><span class="fu">:</span> <span class="st">&quot;FLEngine_x64.dylib&quot;</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;engine_sha256&quot;</span><span class="fu">:</span> <span class="st">&quot;aa5fd2ee…&quot;</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;items&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;undo_step_back&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;function&quot;</span><span class="fu">,</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;offset&quot;</span><span class="fu">:</span> <span class="st">&quot;0x536d00&quot;</span><span class="fu">,</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;signature&quot;</span><span class="fu">:</span> <span class="st">&quot;fd7bbfa9fd030091f34fbfa9f30300aa&quot;</span><span class="fu">,</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;note&quot;</span><span class="fu">:</span> <span class="st">&quot;Undo one step = GotoLevel(mgr, level+1 or 1)&quot;</span><span class="fu">,</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;route&quot;</span><span class="fu">:</span> <span class="st">&quot;reached from the published TShortcutsModule.EditUndoActionExecute&quot;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td><code>function</code>, <code>call_site</code>,
+<code>global_pointer</code>, <code>global_int</code>,
+<code>global_byte</code>, <code>global_data</code> (an address in the
+engine image) or <code>field</code> (an offset inside one of FL's
+objects)</td>
+</tr>
+<tr>
+<td><code>offset</code></td>
+<td>hexadecimal; from the image's start, or inside the object for a
+<code>field</code></td>
+</tr>
+<tr>
+<td><code>signature</code></td>
+<td>for code: the bytes at the offset, at least as many as an inline
+hook overwrites (16 on arm64)</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>what it is: the function's parameters, the field's type and owner.
+Required for a new anchor</td>
+</tr>
+<tr>
+<td><code>rtti</code></td>
+<td>planned: <code>Class.name</code> when FL publishes the method or
+field, so the tools derive the offset</td>
+</tr>
+<tr>
+<td><code>route</code></td>
+<td>planned: how to find it again from a published name or a string in
+the binary</td>
+</tr>
+</tbody>
+</table>
+<p><code>target</code>, <code>engine</code>, <code>rtti</code> and
+<code>route</code> are planned additions; files without them stay
+valid.</p>
+<p>When FL's engine loads, the platform compares the engine file's
+SHA-256 with the file's and every signature with the bytes in memory. A
+file for another engine is not used. An anchor whose bytes differ is
+unavailable. The log says
+<code>anchors loaded for FL &lt;build&gt;: N ok, M refused</code>.</p>
+<h2 id="rules-for-code-that-uses-anchors">Rules for code that uses
+anchors</h2>
+<ul>
+<li>Code names an anchor; it never contains an offset.
+<code>tests/boundaries.sh</code> fails the build on an offset in the
+platform's code.</li>
+<li>Ask once and keep the answer where a function runs per paint or on
+the audio thread.</li>
+<li>A missing anchor is a normal state on some build. A service checks
+its anchors when it starts and reports itself unavailable; it never
+falls back to a guess.</li>
+<li>One name means the same thing on every target and build. When FL
+changes a function's parameters, that is a new anchor name and code that
+handles both.</li>
+<li>Nothing about FL's licensing, registration or activation, ever.
+<code>tools/rtti_map.py</code> skips those names on purpose, and a pull
+request that adds such an anchor is closed.</li>
+</ul>
+<h2 id="adding-an-fl-build">Adding an FL build</h2>
+<p>You need that build of FL Studio installed. The tools only read
+it.</p>
+<ol type="1">
+<li><strong>Check the install.</strong>
+<code>tools/fl_check.sh "/Applications/FL Studio 2026.app"</code>
+confirms the entitlements the launcher relies on and the published names
+the platform hooks.</li>
+<li><strong>Make the map.</strong>
+<code>tools/rtti_map.py "&lt;FL app&gt;/Contents/Libs/FLEngine_x64.dylib" -o &lt;build&gt;.tsv</code>.
+Its first line holds the build and the engine's SHA-256.</li>
+<li><strong>Start the anchor file</strong> from the newest supported
+build's: same names, same notes, the new <code>build</code> and
+<code>engine_sha256</code>.</li>
+<li><strong>Carry the anchors over.</strong>
+<ul>
+<li>Published methods and fields come from the map
+(<code>rtti_map.py --fields</code> lists published fields).</li>
+<li>A function whose signature occurs once in the new engine is at that
+place. <code>tools/anchors/port.py</code> (planned) does this search and
+lists what it couldn't place.</li>
+<li>The rest you find by hand: follow each anchor's <code>route</code>
+from a published method in a disassembler.
+<code>tools/ghidra/ApplyRttiLabels.java</code> labels the engine with
+the map's names first.</li>
+<li>Field offsets have no signature. Confirm each one in a function that
+reads it, and say which in <code>route</code>.</li>
+</ul></li>
+<li><strong>Verify.</strong>
+<code>tools/anchors/verify.py &lt;engine&gt; &lt;files…&gt;</code>
+(planned) checks the hash, every signature, duplicate names, and that
+every anchor name the sources mention is in a file. Until it exists, the
+platform's log line is the check.</li>
+<li><strong>Run it.</strong> Start FL with mods. The log must show no
+refused anchor and <code>RTTI map loaded</code>. Then go through the
+smoke checklist of <a href="porting.html">porting.md</a> and the guide of
+each mod you touched.</li>
+<li><strong>List the build</strong>: each mod's <code>fl_builds</code>
+in <code>mod.json</code>. <code>platform.json</code> takes its builds
+from the anchors folder at build time.</li>
+</ol>
+<p>Send the map, the anchor files and your checklist results as one pull
+request. Say which anchors you could not find; a service that loses one
+is off on that build, the rest keeps working.</p>
+<h2 id="adding-an-anchor-for-a-new-feature">Adding an anchor for a new
+feature</h2>
+<p>Put it in your mod's file when only your mod uses it, in the
+platform's when a platform service does. Give it a <code>note</code> and
+a <code>route</code>. Add it for every supported build, or make the
+feature report itself unavailable where it is missing. An SDK mod on the
+<code>raw</code> capability ships <code>anchors/</code> in its own
+folder and lists <code>fl_builds</code>.</p>
+<h2 id="a-new-target">A new target</h2>
+<p>On another OS or CPU every offset differs, and the map tool must
+learn the binary format and FL's compiler there: see <a
+href="porting.html">porting.md</a>. The anchor names and notes carry over;
+they are the list of what to find.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/anchors.md">docs/dev/anchors.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

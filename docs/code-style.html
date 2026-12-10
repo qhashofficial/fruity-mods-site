@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code style · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html" aria-current="page">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="comments-and-doc-comments">Comments and doc comments</h1>
+<p>Comments in this repository are written for someone who has the code
+and the public docs (<code>docs/dev/</code>, <code>docs/guide/</code>,
+<code>sdk/docs/</code>) and nothing else.</p>
+<h2 id="what-a-comment-says">What a comment says</h2>
+<ul>
+<li><strong>Why, not what.</strong> The constraint, the FL behaviour
+being worked around, the invariant kept, the failure prevented. Code
+that reads plainly gets no comment.</li>
+<li><strong>Self-contained.</strong> A comment never leans on a document
+that is not in the public docs. Write the fact itself in a sentence or
+two, or link a public page.</li>
+<li><strong>Timeless and neutral.</strong> No dates, people, stages,
+task numbers, decision IDs or "checked in FL on …". Say what holds, not
+how it was found.</li>
+<li><strong>Short.</strong> As long as the content needs and no
+longer.</li>
+</ul>
+<h2 id="where-comments-go">Where comments go</h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Style</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top of every source file</td>
+<td>A short comment saying what the file is responsible for:
+<code>//</code> lines in C, Objective-C and Swift, a docstring in
+Python, a usage block after the shebang in shell scripts, <code>#</code>
+lines in Makefiles.</td>
+</tr>
+<tr>
+<td>Declarations in headers (<code>sdk/include/</code>,
+<code>platform/**/*.h</code>, <code>mods/**/*.h</code>)</td>
+<td><code>///</code> directly above every exported function, type,
+constant and macro. Say what it returns on failure, who owns what, and
+which thread may call it.</td>
+</tr>
+<tr>
+<td>Swift</td>
+<td><code>///</code> on types and members that other files use.</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>Docstrings on modules, classes and functions that other modules use;
+a module that holds one class may describe it in the module's
+docstring.</td>
+</tr>
+<tr>
+<td>Implementation files</td>
+<td>Plain <code>//</code> (or <code>#</code>) comments.</td>
+</tr>
+</tbody>
+</table>
+<p>Struct fields and enum values take a <code>///</code> line above
+them, or a trailing <code>///&lt;</code> when a few words say it. The
+file's header comment uses <code>//</code>, never <code>///</code>, so
+tools don't attach it to the first declaration.</p>
+<h2 id="fl-internals">FL internals</h2>
+<p>Name FL's classes, methods and fields
+(<code>TEventEditForm.FormCreate</code>, <code>TComponent.Tag</code>)
+and explain the layouts the code relies on. Raw addresses belong in the
+anchors files (<code>platform/anchors/&lt;build&gt;.json</code>,
+<code>mods/&lt;id&gt;/anchors/&lt;build&gt;.json</code>), not in
+comments. A field offset written in code gets a comment naming the
+field.</p>
+<h2 id="markers">Markers</h2>
+<ul>
+<li><code>TODO(area): what and why</code> for a real, actionable
+follow-up. No <code>FIXME</code>, <code>HACK</code>, <code>XXX</code> or
+private tags.</li>
+<li>No commented-out code; git keeps the history.</li>
+</ul>
+<h2 id="example">Example</h2>
+<pre class="objc"><code>// Before
+// Skip the first entry (design notes 7.2, checked in FL on the night of the 5th).
+
+// After
+// FL&#39;s history always starts with its &quot;Last reset&quot; entry, which no mod action owns.</code></pre>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/code-style.md">docs/dev/code-style.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Architecture · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html" aria-current="page">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="architecture">Architecture</h1>
+<p>Draft of the target. The tree is on its way there: the table at the
+end says what is built and what is planned.</p>
+<p>Fruity Mods has three parts. The <strong>platform</strong> is a
+library that runs inside FL Studio. <strong>Mods</strong> are folders
+with a <code>mod.json</code> and a library the platform loads. The
+<strong>manager</strong> (<code>Fruity Mods.app</code> and its command
+line) installs, configures and starts FL with the platform inside.</p>
+<pre><code>Fruity Mods.app / fruitymods (command line)      &lt;support&gt;/   (macOS: ~/Library/Application Support/Fruity Mods)
+  installs ─────────────────────────────────▶      platform/   the library, platform.json, anchors/, maps/
+  launches FL with the platform library            mods/&lt;id&gt;/  mod.json, the mod&#39;s library, anchors/
+        ▼                                          settings.json, state/, data/&lt;id&gt;/
+FL Studio (a second process, the user&#39;s own FL profile; FL on disk untouched)
+  platform
+    ├─ mods on the public SDK   one C header, a table of functions
+    └─ first-party mods         the platform&#39;s own headers, built with it</code></pre>
+<p>The manager and the platform share files in the support folder
+(<code>settings.json</code>, <code>state/run/&lt;pid&gt;.json</code>,
+<code>state/recent.json</code>) and one request, "open this project". No
+socket.</p>
+<h2 id="four-axes">Four axes</h2>
+<p>Growth happens along four axes, and each has one place:</p>
+<table>
+<thead>
+<tr>
+<th>Axis</th>
+<th>Place</th>
+<th>Guide</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a mod</td>
+<td><code>mods/&lt;id&gt;/</code>, or your own repository</td>
+<td><a href="writing-a-mod.html">writing-a-mod.md</a></td>
+</tr>
+<tr>
+<td>an FL build</td>
+<td><code>platform/anchors/&lt;target&gt;/&lt;build&gt;.json</code>,
+<code>platform/maps/&lt;target&gt;/&lt;build&gt;.tsv</code>, and each
+mod's <code>anchors/</code></td>
+<td><a href="anchors.html">anchors.md</a></td>
+</tr>
+<tr>
+<td>an operating system</td>
+<td><code>platform/os/&lt;os&gt;/</code>,
+<code>launcher/&lt;os&gt;/</code>, a <code>HostOS</code> in the
+manager</td>
+<td><a href="porting.html">porting.md</a></td>
+</tr>
+<tr>
+<td>a CPU</td>
+<td><code>platform/hook/arch/&lt;arch&gt;/</code></td>
+<td><a href="porting.html">porting.md</a></td>
+</tr>
+</tbody>
+</table>
+<p>A target is <code>&lt;os&gt;-&lt;arch&gt;</code>.
+<code>macos-arm64</code> is the one that exists.</p>
+<h2 id="layers-of-the-platform">Layers of the platform</h2>
+<pre><code>core/   loader and gate, manifests, settings, commands, events, the SDK table, log, run state      portable C
+hook/   anchor table, method hooks, inline hooks      ── arch.h ──▶ hook/arch/&lt;arch&gt;
+fl/     FL&#39;s own functions behind named anchors       ── abi.h ───▶ fl/abi/&lt;compiler&gt;; native_view.h ─▶ fl/vcl_&lt;os&gt;
+ui/     menu model, shortcuts, settings pages         portable C
+os/     files, libraries, memory, threads, the shell  ── os.h ────▶ os/&lt;os&gt;
+dev/    the dev command channel (only with FLMODS_DEV=1)</code></pre>
+<ul>
+<li><code>core</code>, <code>hook</code>, <code>fl</code> and
+<code>ui</code> include no OS header. They ask the OS through
+<code>os.h</code>.</li>
+<li><code>os/&lt;os&gt;</code> knows nothing of FL.</li>
+<li>Every header that crosses a layer or a module is plain C: UTF-8
+strings, structs that start with their size, callbacks with a context
+pointer. On macOS the same headers also declare Objective-C wrappers
+under the names the first-party mods use.</li>
+<li><code>tests/boundaries.sh</code> fails the build when a layer
+includes what it may not, when a mod includes another mod, when a mod
+exports more than its entry point, when an FL offset appears in code, or
+when a file passes 800 lines.</li>
+</ul>
+<p>The platform holds no feature. With no mod loaded it adds the Mods
+menu, its settings window, a badge that marks the modded FL and the
+run-state file. A hook sits in FL only when a loaded mod asked for the
+service behind it.</p>
+<h2 id="hooks-and-anchors">Hooks and anchors</h2>
+<p>FL Studio's engine is compiled Pascal. The platform reaches it two
+ways, both tied to the exact FL build:</p>
+<ul>
+<li><strong>Published methods</strong>, through the RTTI map of the
+build (<code>tools/rtti_map.py</code> makes it from FL's engine). A hook
+swaps the code pointer in the class's method table. FL binds form
+handlers by name when it creates its forms, so these hooks are
+registered before FL's engine runs.</li>
+<li><strong>Anchors</strong>: unpublished functions, globals and field
+offsets, by name, in one JSON file per target and build. Every function
+anchor carries the first bytes of its function, and the file carries the
+engine's SHA-256. An anchor whose bytes don't match is unavailable;
+nothing is guessed. Inline hooks patch anchored functions.</li>
+</ul>
+<p>One hook per target: a second hook on the same method or anchor is
+refused and logged.</p>
+<p>A service whose anchors are missing reports itself unavailable, and
+the mods that need it say so to the user. FL keeps running.</p>
+<p>Rules that hold everywhere: FL on disk is never modified; FL's
+licensing is never read, mapped or touched; work happens through FL's
+own functions on FL's main thread; one user action is one undo step; the
+audio thread gets no lock, no allocation and no added latency.</p>
+<h2 id="mods-and-the-two-apis">Mods and the two APIs</h2>
+<p>A mod exports one function, <code>fm_mod_main</code>. The loader
+calls it once on FL's main thread, before FL's engine has loaded. There
+the mod registers commands, menu items, event callbacks and hooks. Mods
+never include or call each other; what two mods share is a platform
+service.</p>
+<p>The loader reads every <code>mods/*/mod.json</code>, orders by
+dependencies, then <code>order</code>, then id, and passes each through
+the <strong>gate</strong>. A refusal has a reason the user sees in FL
+and in the manager. A mod that fails never stops FL or another mod. The
+manager evaluates the same rules; both run the cases in
+<code>tests/shared_cases.json</code>.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Public SDK</th>
+<th>Internal API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>For</td>
+<td>anyone</td>
+<td>first-party mods in this repository, until they move to the SDK</td>
+</tr>
+<tr>
+<td>Interface</td>
+<td><a
+href="https://github.com/qhashofficial/fruity-mods/blob/main/sdk/include/fruitymods.h"><code>sdk/include/fruitymods.h</code></a>:
+the table <code>FMHost</code></td>
+<td>the platform's headers</td>
+</tr>
+<tr>
+<td>Linking</td>
+<td>against nothing of ours</td>
+<td>platform functions resolved at load</td>
+</tr>
+<tr>
+<td>Versioning</td>
+<td><code>api</code> in <code>mod.json</code>; the table only grows,
+<code>FM_HAS</code> checks a field</td>
+<td>a hash of the platform's headers stamped into <code>mod.json</code>
+by the build; must match</td>
+</tr>
+<tr>
+<td>Portability</td>
+<td>everything but the <code>raw</code> capability holds on every FL
+build, CPU and OS the platform supports</td>
+<td>per target</td>
+</tr>
+</tbody>
+</table>
+<p>The SDK is the contract. The internal API is a debt: a list of the
+platform functions each first-party mod imports is checked in, and the
+build fails when that list grows (planned). A platform service joins the
+SDK as a capability when a mod needs it.</p>
+<h2 id="the-manager">The manager</h2>
+<p><code>FruityModsKit</code> holds the logic (catalog, install and
+update, the gate, settings, launch, recent projects) and uses Foundation
+only. Its OS calls go through one protocol, <code>HostOS</code>. Two
+frontends sit on it: the command line <code>fruitymods</code>, whose
+<code>--json</code> output is the contract for any other frontend, and
+the SwiftUI window for macOS.</p>
+<h2 id="build-and-tests">Build and tests</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make</code></td>
+<td>the platform and every mod under <code>mods/</code>, in
+<code>build/</code></td>
+</tr>
+<tr>
+<td><code>make app</code></td>
+<td><code>build/Fruity Mods.app</code>, ad-hoc signed</td>
+</tr>
+<tr>
+<td><code>make test</code></td>
+<td>every suite below; needs no FL Studio</td>
+</tr>
+<tr>
+<td><code>make dist</code>, <code>make install</code></td>
+<td>the release files in <code>dist/</code>; install them as a user
+would</td>
+</tr>
+<tr>
+<td><code>cmake --preset &lt;target&gt; &amp;&amp; ctest</code></td>
+<td>the portable parts and the conformance suites on any target
+(planned)</td>
+</tr>
+</tbody>
+</table>
+<p>Suites: the fake-FL scenarios (<code>tests/native</code>: a stand-in
+executable gets the platform injected and plays FL), each mod's pure
+logic tests (<code>mods/&lt;id&gt;/tests</code>), the loader and gate on
+fake mods, <code>tests/boundaries.sh</code>, the SDK template and Radial
+Tools built as a third party would, the manager's unit and command-line
+tests, the installer in a temporary home, and the conformance suites of
+<a href="porting.html">porting.md</a> (planned).</p>
+<p>No test starts FL Studio. A change to the FL layer also needs a run
+in a real FL; the pull request says what was checked there, and a
+maintainer repeats it.</p>
+<h2 id="release">Release</h2>
+<p><code>make dist</code> builds <code>dist/</code>:
+<code>FruityMods-&lt;version&gt;-&lt;target&gt;.zip</code> (the app with
+the platform and the first-party mods inside), its <code>.sha256</code>,
+<code>catalog.json</code> and <code>get.sh</code>.
+<code>tools/release.sh</code> publishes <code>dist/</code> as a GitHub
+release and asks before doing anything. The app updates the platform and
+its mods together from the new bundle, so the internal API can't fall
+out of step.</p>
+<h2 id="built-and-planned">Built and planned</h2>
+<table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform, loader, gate, hooks, anchors, FL services, the four
+first-party mods, the manager, the SDK at API 0.2</td>
+<td>built, macOS arm64, FL 26.2.0.5708</td>
+</tr>
+<tr>
+<td>Folders <code>core</code>, <code>hook</code>, <code>fl</code>,
+<code>ui</code>, <code>dev</code>; the boundary test</td>
+<td>built</td>
+</tr>
+<tr>
+<td><code>os.h</code>, <code>arch.h</code>, <code>abi.h</code>,
+<code>native_view.h</code> with macOS behind them; conformance
+suites</td>
+<td>planned</td>
+</tr>
+<tr>
+<td>Anchors and maps per target; maps checked in;
+<code>tools/anchors/verify.py</code></td>
+<td>planned (today: <code>platform/anchors/&lt;build&gt;.json</code>,
+maps made by <code>make maps</code>)</td>
+</tr>
+<tr>
+<td><code>core</code> and <code>hook</code> in portable C (today:
+Objective-C)</td>
+<td>planned</td>
+</tr>
+<tr>
+<td><code>fl</code> and <code>ui</code> in portable C</td>
+<td>planned, one service at a time</td>
+</tr>
+<tr>
+<td>CMake build, Windows and x64 stubs, CI</td>
+<td>planned</td>
+</tr>
+<tr>
+<td><code>HostOS</code> and the separate command-line target (today: one
+executable, OS calls passed in as closures)</td>
+<td>planned</td>
+</tr>
+<tr>
+<td>The internal-API list; SDK capabilities beyond <code>undo</code>,
+<code>track_menu</code>, <code>mixer_events</code>,
+<code>clip_events</code>, <code>raw</code>, <code>paint</code></td>
+<td>planned</td>
+</tr>
+<tr>
+<td>A catalog of third-party mods</td>
+<td>planned</td>
+</tr>
+</tbody>
+</table>
+<h2 id="further-reading">Further reading</h2>
+<ul>
+<li><a href="writing-a-mod.html">writing-a-mod.md</a>, <a
+href="anchors.html">anchors.md</a>, <a href="porting.html">porting.md</a>,
+<a href="code-style.html">code-style.md</a>, <a
+href="contributing.html">CONTRIBUTING.md</a></li>
+<li><a href="sdk.html">sdk/README.md</a> and <a
+href="manifest.html">sdk/docs/manifest.md</a></li>
+<li><a href="https://github.com/qhashofficial/fruity-mods/blob/main/app/README.md">app/README.md</a>: the manager and its
+command line</li>
+</ul>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/architecture.md">docs/dev/architecture.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

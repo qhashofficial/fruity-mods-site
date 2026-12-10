@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splice Browser · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html" aria-current="page">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="splice-browser">Splice Browser</h1>
+<p>Splice Browser puts a SPLICE tab in FL's Browser, after FL's own tabs
+and yours. The tab shows Splice's own <strong>Splice Sounds</strong>
+plug-in where the Browser's content goes: sign in once, then search,
+preview and drag samples into FL as you would drag files from the
+Finder.</p>
+<p><img src="images/splice-tab-logo.png"
+alt="FL&#39;s Browser tabs with SPLICE selected, Splice&#39;s mark as its icon" /></p>
+<p>The tab carries Splice's mark, in the colours FL gives its own tab
+icons. The mark comes from the installed Splice Sounds plug-in each time
+FL runs; without it the tab shows FL's cart.</p>
+<h2 id="use-it">Use it</h2>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Click the SPLICE tab</td>
+<td>shows Splice Sounds in the Browser, the way FL's own tabs show their
+content</td>
+</tr>
+<tr>
+<td>Control + S</td>
+<td>opens the tab with the keyboard in Splice; a hidden Browser is shown
+first</td>
+</tr>
+<tr>
+<td>Control + S again, from Splice</td>
+<td>back to the tab you were on, the keyboard back in FL</td>
+</tr>
+<tr>
+<td>Drag a sample out of Splice</td>
+<td>drops it on the Playlist or the Channel rack, as a file from the
+Finder would</td>
+</tr>
+<tr>
+<td><strong>Mods &gt; Splice Browser &gt; Open Splice
+Browser</strong></td>
+<td>the same as Control + S</td>
+</tr>
+<tr>
+<td><strong>Mods &gt; Splice Browser &gt; Search with Sound</strong>
+(Control + Shift + S)</td>
+<td>Splice's Search with Sound hears FL's master for one capture
+(below)</td>
+</tr>
+<tr>
+<td><strong>Mods &gt; Splice Browser &gt; Reload Splice
+Sounds</strong></td>
+<td>loads the plug-in again</td>
+</tr>
+</tbody>
+</table>
+<p>Splice fills the Browser's area and follows its size. Drag the
+Browser's edge or resize FL's window and Splice's page lays itself out
+again, a frame after the Browser (the page lays itself out in its own
+process); nothing of it ever shows outside the Browser. SPLICE shares
+the Browser's width with the other tabs, so switching tabs never resizes
+the Browser. For a width of its own, turn on <strong>SPLICE keeps its
+own Browser width</strong>.</p>
+<p>With the keyboard in Splice, Space and Backspace outside its search
+field are FL's: Space starts and stops FL, and the keyboard stays in
+Splice. A click anywhere in FL, its plug-in windows included, gives the
+keyboard back to FL. In an empty project Space starts at the song's
+start wherever the marker is: FL does that without the mod too (a song
+ends where its last clip ends, and FL plays a marker past the end from
+the start).</p>
+<h2 id="signing-in">Signing in</h2>
+<p>Splice Sounds is Splice's plug-in: its sign-in page and your account
+are Splice's. The first time, macOS may ask whether FL Studio may use
+one of Splice's keychain items. That item holds Splice's sign-in; the
+mod never reads it.</p>
+<h2 id="previews">Previews</h2>
+<p>Previews play through FL's mixer, on the track chosen as
+<strong>Preview mixer track</strong> in FL's Audio settings (the master
+unless you chose another), the track FL's own Browser previews use. They
+run on FL's tempo and position, given to Splice for every piece of audio
+FL mixes. When FL loops, a preview plays on instead of starting again.
+That track's and the master's volume, mute and effects apply to them.
+They are never in an export; a recording of that track or of the master
+holds them, as it holds FL's own Browser previews. They need FL's audio
+running: with no audio device in FL, there are no previews.
+<strong>Preview volume</strong> sets their level before FL's mixer.</p>
+<p>This way of playing previews has not run in an FL yet.</p>
+<h2 id="search-with-sound">Search with Sound</h2>
+<p>Splice can search for sounds that fit what you are making. It listens
+through Splice's own Listener plug-in, and Splice Browser runs that
+plug-in for you: you don't put it on a track, and nothing is added to
+your project.</p>
+<ol type="1">
+<li><strong>Mods &gt; Splice Browser &gt; Search with Sound</strong> (or
+Control + Shift + S).</li>
+<li>Wait until Splice's panel says the Listener is connected.</li>
+<li>Press play in FL. Splice records 1 to 8 bars of your master; stop FL
+when you have enough.</li>
+</ol>
+<p>From the command until the recording is done, Splice's own previews
+are kept out of FL (a playback that was already running when you ran it
+is left alone), so Splice hears only your music. When the recording is
+done the Listener is gone again and costs nothing. Run the command again
+to stop it early, or for the next search.</p>
+<p>In the settings (Search with Sound) you can keep the Listener
+connected whenever the SPLICE tab is shown: then Splice records every
+time FL starts playing while its panel is empty, as it does in other
+DAWs with the Listener on the master, and what it records is sent to
+Splice. Or turn it off, for example when you keep the Listener in your
+project yourself.</p>
+<p>The Listener comes with Splice Sounds (install both from the Splice
+app).</p>
+<h2 id="settings">Settings</h2>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPLICE tab</td>
+<td>on</td>
+<td>The tab in FL's Browser. Applies the next time FL starts.</td>
+</tr>
+<tr>
+<td>Tab icon</td>
+<td>Splice logo</td>
+<td>Splice's own mark, read from the installed Splice Sounds plug-in, or
+one of FL's icons: Cart, Box or Waveform. FL shows it when its tabs show
+icons. Without the plug-in's file the tab shows FL's cart.</td>
+</tr>
+<tr>
+<td>Load Splice Sounds</td>
+<td>When FL starts</td>
+<td>When FL starts: the tab opens at once. When the tab is first opened:
+FL starts lighter.</td>
+</tr>
+<tr>
+<td>SPLICE keeps its own Browser width</td>
+<td>off</td>
+<td>Off, SPLICE shares the Browser's width with the other tabs; on, it
+remembers its own.</td>
+</tr>
+<tr>
+<td>Preview volume</td>
+<td>100 %</td>
+<td>100, 75, 50 or 25 %, before FL's mixer; the Preview mixer track's
+own volume comes after it.</td>
+</tr>
+<tr>
+<td>Unload when hidden for</td>
+<td>Never</td>
+<td>Frees the plug-in after 5 or 30 minutes on other tabs; it loads
+again when you open the tab.</td>
+</tr>
+<tr>
+<td>Search with Sound</td>
+<td>When I ask</td>
+<td>When I ask: the command connects Splice's Listener for one capture.
+While the SPLICE tab is shown: it stays connected and Splice records
+each time FL starts playing. Off: when you keep the Listener in your
+project.</td>
+</tr>
+<tr>
+<td>Reload Splice Sounds</td>
+<td></td>
+<td>Loads the plug-in again, for example after an update.</td>
+</tr>
+<tr>
+<td>Open Splice Browser / back</td>
+<td>Control + S</td>
+<td>The shortcut.</td>
+</tr>
+<tr>
+<td>Search with Sound</td>
+<td>Control + Shift + S</td>
+<td>The shortcut.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="when-splice-sounds-isnt-there-or-doesnt-load">When Splice Sounds
+isn't there or doesn't load</h2>
+<table>
+<thead>
+<tr>
+<th>The tab shows</th>
+<th>Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Splice Sounds isn't installed.</td>
+<td><strong>Open Splice</strong> opens Splice's app (or splice.com when
+the app isn't installed) to install it.</td>
+</tr>
+<tr>
+<td>Splice's page: "This beta version has expired."</td>
+<td>Update Splice Sounds in Splice's app, then <strong>Mods &gt; Splice
+Browser &gt; Reload Splice Sounds</strong>.</td>
+</tr>
+<tr>
+<td>Splice Sounds could not be loaded (a number).</td>
+<td><strong>Try again</strong>.</td>
+</tr>
+<tr>
+<td>Splice Sounds did not finish loading last time.</td>
+<td>FL closed while it was loading. <strong>Load</strong> tries
+again.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-the-mod-never-does">What the mod never does</h2>
+<p>It hosts Splice's plug-in the way any host hosts a plug-in, and
+nothing more. It doesn't read Splice's files, keychain or web storage,
+doesn't script or click in Splice's page, doesn't talk to Splice's
+servers, and saves nothing of Splice in your project.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/splice.md">docs/guide/splice.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fruity Mods: a mod platform for FL Studio 2026 on macOS</title>
+<title>Fruity Mods</title>
 <meta name="description" content="Fruity Mods runs a second FL Studio beside your usual one, with mods loaded inside it: an app, a platform library inside FL, and an MIT-licensed SDK for writing your own mods.">
 <meta property="og:title" content="Fruity Mods">
 <meta property="og:description" content="A mod platform for FL Studio 2026 on macOS.">
@@ -11,9 +11,11 @@
 <meta property="og:url" content="https://fruitymods.com/">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="icon.png?v=kiwi">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
+
+<nav class="site" aria-label="Site"><a href="mods/">Mods</a><a href="docs/">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
 
 <header class="row top">
   <div class="about">
@@ -29,7 +31,7 @@
     <p class="buttons">
       <a class="primary" href="https://github.com/qhashofficial/fruity-mods">View on GitHub</a>
       <a href="https://github.com/qhashofficial/fruity-mods/releases/latest">Latest release</a>
-      <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/writing-a-mod.md">Write a mod</a>
+      <a href="docs/writing-a-mod.html">Write a mod</a>
     </p>
   </div>
   <figure>
@@ -72,7 +74,7 @@
         <li>The platform loads the mods you turned on. Each one starts once, on FL's main thread.</li>
         <li>Mods add their features through the platform: menus, hooks, settings, and drawing with FL's own paint routines in your FL theme's colours.</li>
       </ol>
-      <p>More: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/architecture.md">architecture overview</a></p>
+      <p>More: <a href="docs/architecture.html">architecture overview</a></p>
     </div>
   </section>
 
@@ -81,7 +83,7 @@
     <div>
       <p>A mod is a folder with a <code>mod.json</code> and a library that exports one function, <code>fm_mod_main</code>. The SDK's header <code>fruitymods.h</code> gives it a versioned table of the platform's functions.</p>
       <ul>
-        <li><a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/writing-a-mod.md">Writing a mod</a>: a tutorial from the template to a mod in FL's menu.</li>
+        <li><a href="docs/writing-a-mod.html">Writing a mod</a>: a tutorial from the template to a mod in FL's menu.</li>
         <li><a href="https://github.com/qhashofficial/fruity-mods/tree/main/sdk">SDK</a>: the header, the <code>mod.json</code> reference and the template.</li>
       </ul>
     </div>
@@ -91,9 +93,9 @@
     <h2>Contribute</h2>
     <div>
       <ul>
-        <li>New FL builds are data: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/anchors.md">a file of anchors per build</a>.</li>
-        <li>Other systems, such as Windows, are planned as <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/porting.md">ports behind a set of system interfaces</a>.</li>
-        <li>Start with <a href="https://github.com/qhashofficial/fruity-mods/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> and the <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/dev/code-style.md">code style</a>.</li>
+        <li>New FL builds are data: <a href="docs/anchors.html">a file of anchors per build</a>.</li>
+        <li>Other systems, such as Windows, are planned as <a href="docs/porting.html">ports behind a set of system interfaces</a>.</li>
+        <li>Start with <a href="docs/contributing.html">CONTRIBUTING.md</a> and the <a href="docs/code-style.html">code style</a>.</li>
       </ul>
     </div>
   </section>
@@ -103,11 +105,12 @@
     <div>
       <p>Available in the app's Library:</p>
       <ul>
-        <li><strong>ARA2 Support</strong>: Melodyne and other ARA2 plug-ins, as VST3 or Audio Unit, edit the audio clips on Playlist tracks.</li>
-        <li><strong>Radial Tools</strong>: Control and the middle mouse button open a ring of tools in the Playlist and the Piano roll.</li>
-        <li><strong>Splice Browser</strong>: Splice's own plug-in in a tab of FL's Browser, with previews through FL's mixer.</li>
+        <li><strong><a href="docs/ara.html">ARA2 Support</a></strong>: Melodyne and other ARA2 plug-ins, as VST3 or Audio Unit, edit the audio clips on Playlist tracks.</li>
+        <li><strong><a href="docs/radial-tools.html">Radial Tools</a></strong>: Control and the middle mouse button open a ring of tools in the Playlist and the Piano roll.</li>
+        <li><strong><a href="docs/splice.html">Splice Browser</a></strong>: Splice's own plug-in in a tab of FL's Browser, with previews through FL's mixer.</li>
       </ul>
-      <p>In development: Sync Workflow, on the nightly channel (Settings → Nightly mods in the app).</p>
+      <p>In development: <a href="docs/sync-workflow.html">Sync Workflow</a>, on the nightly channel (Settings → Nightly mods in the app).</p>
+      <p>More: <a href="mods/">screenshots of each mod</a></p>
     </div>
   </section>
 </main>

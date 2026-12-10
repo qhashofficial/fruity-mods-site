@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · Fruity Mods</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="../icon.png?v=kiwi">
+<link rel="stylesheet" href="../style.css?v=2">
+</head>
+<body>
+<a class="skip" href="#text">Skip to the text</a>
+<header class="site">
+  <a class="brand" href="../"><img src="../icon.png?v=kiwi" width="28" height="28" alt="">Fruity Mods</a>
+  <nav aria-label="Site"><a href="../mods/">Mods</a><a href="./" aria-current="true">Docs</a><a href="https://github.com/qhashofficial/fruity-mods">GitHub</a></nav>
+</header>
+
+<div class="docs">
+<details class="pages" id="pages" open>
+<summary>Pages</summary>
+<nav aria-label="Docs">
+<h2>Guide</h2>
+<ul>
+<li><a href="./">Getting started</a></li>
+<li><a href="app.html">The app</a></li>
+<li><a href="ara.html">ARA2 Support</a></li>
+<li><a href="radial-tools.html">Radial Tools</a></li>
+<li><a href="splice.html">Splice Browser</a></li>
+<li><a href="sync-workflow.html">Sync Workflow <span class="tag">nightly</span></a></li>
+<li><a href="backups.html">Backups</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+<li><a href="faq.html" aria-current="page">FAQ</a></li>
+</ul>
+<h2>Developers</h2>
+<ul>
+<li><a href="architecture.html">Architecture</a></li>
+<li><a href="writing-a-mod.html">Writing a mod</a></li>
+<li><a href="sdk.html">SDK</a></li>
+<li><a href="manifest.html">mod.json</a></li>
+<li><a href="anchors.html">Anchors</a></li>
+<li><a href="porting.html">Porting</a></li>
+<li><a href="code-style.html">Code style</a></li>
+<li><a href="contributing.html">Contributing</a></li>
+</ul>
+</nav>
+</details>
+<script>
+  // Phones get the page list folded above the text; wide screens keep it open as the sidebar.
+  const pages = document.getElementById("pages"), narrow = matchMedia("(max-width: 859px)");
+  pages.open = !narrow.matches;
+  narrow.addEventListener("change", () => (pages.open = !narrow.matches));
+</script>
+
+<main class="doc" id="text">
+<h1 id="faq">FAQ</h1>
+<p><strong>Does Fruity Mods change FL Studio?</strong> No. FL's app on
+disk stays as Image-Line shipped it. The mods load into the FL that the
+Fruity Mods app starts, and FL's own icon keeps starting plain FL.</p>
+<p><strong>Can I run my usual FL and FL with mods at the same
+time?</strong> Yes. They are two separate FL processes with the same
+settings, plug-ins and projects. Only one FL with mods runs at a time.
+If you open one project in both and save in both, the last save
+wins.</p>
+<p><strong>Do projects saved with mods open in plain FL?</strong> Yes.
+Fruity Mods saves nothing of its own format: routing, names, colors and
+groups that Sync Workflow sets are FL's own data. ARA edits sit inside
+the plug-in's state and need FL with mods to play.</p>
+<p><strong>Which FL Studio versions work?</strong> FL Studio 2026, build
+26.2.0.5708, on Apple Silicon. Windows and Intel Macs aren't
+supported.</p>
+<p><strong>FL updated itself and the mods stopped working.</strong>
+Every FL build needs its own support. Plain FL works as before; FL with
+mods waits for a Fruity Mods release for that build. See <a
+href="troubleshooting.html">Troubleshooting</a>.</p>
+<p><strong>Does it touch FL's licence or registration?</strong> No.
+Fruity Mods never reads or changes anything about FL's licensing. You
+need your own FL licence.</p>
+<p><strong>Does it send anything over the network?</strong> Only update
+checks and downloads from the project's GitHub releases. No
+telemetry.</p>
+<p><strong>Can I use one mod without the others?</strong> Yes. Each mod
+is separate: install only the ones you want from
+<strong>Library</strong>, or switch the others off there. ARA2 Support
+works without Sync Workflow.</p>
+<p><strong>Why isn't Sync Workflow in Library?</strong> It is a nightly
+mod, still in development. Turn on <strong>Nightly mods</strong> in the
+app's Settings (under Updates) and it shows in <strong>Library &gt;
+Available</strong>, marked <strong>Nightly</strong>.</p>
+<p><strong>Does Sync Workflow slow FL down or add latency?</strong> It
+adds no latency to the audio. The knobs and meters draw inside FL's own
+paint, in about a millisecond per frame.</p>
+<p><strong>What happens to my mixer when I turn Sync mode off?</strong>
+Nothing. FL keeps the routing as it is, and behaves as plain FL until
+you turn Sync mode on again.</p>
+<p><strong>Is undo safe?</strong> Each action is one step in FL's
+history, Sync's follow-ups included. Command + Z undoes it whole.</p>
+<p><strong>Can I write my own mod?</strong> Yes, in C with the <a
+href="sdk.html">SDK</a>: one header, a template and the
+manifest format. Your mod is a folder with <code>mod.json</code> and a
+dylib.</p>
+<p><strong>Is it open source?</strong> Not yet: the source of the
+platform, the app and the first-party mods is public, but they have no
+open-source licence yet. The SDK is MIT.</p>
+<p><strong>Does the SPLICE tab need a Splice account?</strong> Splice
+Sounds is Splice's plug-in: searching and downloading need your Splice
+account, signed in on its own page in the tab. The mod adds the tab and
+hosts the plug-in; it never sees your account.</p>
+<p class="source">Source: <a href="https://github.com/qhashofficial/fruity-mods/blob/main/docs/guide/faq.md">docs/guide/faq.md</a></p>
+</main>
+</div>
+
+<footer class="row docs-foot">
+  <div>
+    <p>Fruity Mods is an independent project, not affiliated with or endorsed by Image-Line. FL Studio is a trademark of Image-Line.</p>
+  </div>
+</footer>
+</body>
+</html>
